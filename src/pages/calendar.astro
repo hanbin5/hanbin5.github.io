@@ -1,47 +1,11 @@
 ---
 import JournalLayout from "../layouts/JournalLayout.astro";
-import CalendarEmbed from "../components/CalendarEmbed.astro";
+import CalendarPage from "../components/CalendarPage.astro";
 ---
 <JournalLayout
-  title="Calendar — HANBIN"
-  description="Hanbin Oh · Schedule (Free/Busy)"
+  title="Calendar — Hanbin Oh"
+  description="Hanbin Oh · 공개 일정 (바쁨·한가함만 표시)"
+  lang="ko"
 >
-  <section class="calendar-page">
-    <div class="container">
-      <div class="calendar-head">
-        <div class="kicker">§ Schedule</div>
-        <h1>Calendar</h1>
-      </div>
-
-      <CalendarEmbed />
-    </div>
-  </section>
+  <CalendarPage lang="ko" />
 </JournalLayout>
-
-<style>
-  .calendar-page {
-    padding: 56px 0 96px;
-  }
-
-  .calendar-head {
-    max-width: 960px;
-    margin: 0 auto 40px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-  }
-  .calendar-head .kicker {
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--accent-bright);
-    margin-bottom: 14px;
-  }
-  .calendar-head h1 {
-    font-family: var(--serif);
-    font-weight: 900;
-    font-size: clamp(40px, 5vw, 64px);
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-</style>

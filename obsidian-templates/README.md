@@ -1,4 +1,4 @@
-# Obsidian → HANBIN Journal · Authoring Guide
+# Obsidian → hanbin5.github.io · Authoring Guide
 
 > 이 폴더의 파일들을 Obsidian Template 폴더로 복사하면, 새 글을
 > 단축키 하나로 시작할 수 있습니다.
@@ -61,7 +61,7 @@ date: 2026-05-01               # 필수 (ISO yyyy-mm-dd)
 dek: "부제 한 줄"              # 선택
 category: "Essay"              # 선택, 기본 "Essay" — `type:`도 alias로 받음
 readtime: "8분 분량"           # 선택
-tags: [project-tag]            # 선택, 빈 배열이면 "(unclassified)" 컬럼
+tags: [project-tag]            # 선택, 빈 배열이면 project 필터에 나타나지 않음
 issue: 4                       # 선택, Vol.II No.XX 표기
 number: "No. 012"              # 선택, 비우면 자동 넘버링
 publish: true                  # sync용 — 이 한 줄이 공개 결정
@@ -72,7 +72,7 @@ publish: true                  # sync용 — 이 한 줄이 공개 결정
 ### 필드 상세
 
 - **title / date**: 없으면 Astro가 빌드 실패. 반드시 채울 것.
-- **dek**: hero/card/RSS에서 1~2줄로 노출되는 부제. 긴 글의
+- **dek**: 글 제목 아래, archive 목록, RSS 설명에서 1~2줄로 노출되는 부제. 긴 글의
   *핵심 문장 요약*을 넣는 게 일반적.
 - **category**: **닫힌 enum** — `Essay` / `Note` / `Log` / `Review`.
   default `Essay`. 다른 값을 넣으면 빌드가 거부함 (오타 드리프트 방지).
@@ -104,7 +104,7 @@ Obsidian의 tag는 원래 가볍게 토픽을 표시하는 장치지만, 우리�
 - **명사 중심**: `robotics` (X — 너무 광범위) → `orb-slam3-port` (O)
 - **시간 범위 포함 가능**: `field-notes-2026`, `summer-reading-2025`
 - **한 글에 여러 태그 가능하지만**, 첫 번째 태그가 **primary project**
-  (홈 kanban의 컬럼 결정). 나머지는 archive 필터에서 추가 매칭.
+  (대표 프로젝트). 모든 태그는 archive의 project 필터에 나타남.
 
 ### 예시
 
@@ -112,18 +112,14 @@ Obsidian의 tag는 원래 가볍게 토픽을 표시하는 장치지만, 우리�
 tags: [slam-research]                  # SLAM 프로젝트의 글
 tags: [slam-research, kalman-study]    # SLAM 주로, Kalman도 해당
 tags: [capstone-2026]                  # 캡스톤 졸업작품
-tags: []                               # 미분류 — kanban의 (unclassified) 컬럼
+tags: []                               # 미분류 — project 필터에는 없고 전체 목록에만 표시
 ```
 
 ### Project가 많아지면?
 
-- **5장 넘는 컬럼**: 자동으로 "+N more in this project" 링크 표시,
-  `/archive?tag=project-name`으로 연결.
-- **많은 프로젝트**: 현재는 auto-fit 그리드로 자연스럽게 wrap.
-  10개 넘으면 `index.astro` 상단의 `ACTIVITY_WINDOW_DAYS` 주석을 풀어서
-  dormant 프로젝트 접기 활성화 가능.
-- **휴면 프로젝트**: 오랫동안 새 글 없으면 `/projects/[tag]` 전용 페이지
-  생성 후 홈 kanban에서 제외하는 Tier 3 리팩토링 예정.
+archive의 project 필터는 글이 많은 순으로 정렬되고 접어 둘 수 있어서
+(`<details>`), 프로젝트가 늘어나도 페이지가 길어지지 않습니다.
+`/archive/?tag=project-name`은 해당 프로젝트가 선택된 상태의 링크입니다.
 
 ---
 

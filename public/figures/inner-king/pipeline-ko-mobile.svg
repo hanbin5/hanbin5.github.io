@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="584" viewBox="0 0 360 584" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">Inner-king 파이프라인: 요리 영상에서 정책 학습·평가까지</title>
+  <desc id="pipeline-desc">위에서 아래로 이어지는 다섯 단계입니다. 요리 영상(LiDAR 폰, 313초), 3D 주방 복원(공개된 SimFoundry 기반), 음식 시뮬레이션(직접 구현한 MPM 절단 솔버, 강조 표시), 데모 데이터(정해 둔 칼질을 시뮬레이션에서 기록), 정책 학습·평가(ACT, SmolVLA, Diffusion Policy).</desc>
+  <g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif">
+    <g fill="#ffffff" stroke="#cfd8e6" stroke-width="1.5">
+      <rect x="10" y="10" width="340" height="100" rx="14"/>
+      <rect x="10" y="126" width="340" height="100" rx="14"/>
+      <rect x="10" y="242" width="340" height="100" rx="14" stroke="#2155A4" stroke-width="3"/>
+      <rect x="10" y="358" width="340" height="100" rx="14"/>
+      <rect x="10" y="474" width="340" height="100" rx="14"/>
+    </g>
+
+    <g fill="#6b7890">
+      <polygon points="172,113 188,113 180,123"/>
+      <polygon points="172,229 188,229 180,239"/>
+      <polygon points="172,345 188,345 180,355"/>
+      <polygon points="172,461 188,461 180,471"/>
+    </g>
+
+    <g text-anchor="middle" font-size="18" font-weight="700">
+      <circle cx="44" cy="60" r="18" fill="#e1e9f5"/>
+      <circle cx="44" cy="176" r="18" fill="#e1e9f5"/>
+      <circle cx="44" cy="292" r="18" fill="#2155A4"/>
+      <circle cx="44" cy="408" r="18" fill="#e1e9f5"/>
+      <circle cx="44" cy="524" r="18" fill="#e1e9f5"/>
+      <text x="44" y="66" fill="#163f80">1</text>
+      <text x="44" y="182" fill="#163f80">2</text>
+      <text x="44" y="298" fill="#ffffff">3</text>
+      <text x="44" y="414" fill="#163f80">4</text>
+      <text x="44" y="530" fill="#163f80">5</text>
+    </g>
+
+    <g fill="#10141c" font-size="19" font-weight="700">
+      <text x="78" y="56">요리 영상</text>
+      <text x="78" y="172">3D 주방 복원</text>
+      <text x="78" y="288">음식 시뮬레이션</text>
+      <text x="78" y="404">데모 데이터</text>
+      <text x="78" y="520">정책 학습·평가</text>
+    </g>
+
+    <g fill="#3a4456" font-size="16">
+      <text x="78" y="78">LiDAR 폰으로</text>
+      <text x="78" y="97">313초 촬영</text>
+      <text x="78" y="194">SimFoundry로</text>
+      <text x="78" y="213">자동 구성</text>
+      <text x="78" y="310">자체 MPM</text>
+      <text x="78" y="329">절단 솔버</text>
+      <text x="78" y="426">정해 둔 칼질</text>
+      <text x="78" y="445">시뮬레이션 기록</text>
+      <text x="78" y="542">ACT · SmolVLA</text>
+      <text x="78" y="561">Diffusion Policy</text>
+    </g>
+
+    <g text-anchor="middle" font-size="14" font-weight="700">
+      <rect x="256" y="134" width="84" height="20" rx="10" fill="none" stroke="#3a4456" stroke-width="1.5"/>
+      <text x="298" y="149" fill="#3a4456">공개 기반</text>
+      <rect x="256" y="250" width="84" height="20" rx="10" fill="#2155A4"/>
+      <text x="298" y="265" fill="#ffffff">직접 구현</text>
+    </g>
+  </g>
+</svg>

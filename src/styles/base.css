@@ -1,0 +1,99 @@
+/* =====================================================================
+   base.css — resets and primitives shared by every page.
+   Page-specific layout lives in each component's own <style>.
+   ===================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html {
+  scroll-padding-top: var(--anchor-offset);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* A script in BaseHead switches smooth scrolling on once the page has loaded. Until then, opening a
+   link to a #fragment is an instant jump; animating all the way to a target that can still move (the
+   webfonts reflow text) would end it off the anchor line. */
+html.smooth-anchors { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html.smooth-anchors { scroll-behavior: auto; }
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, video { max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+
+/* One focus ring for everything interactive: ink on paper, with a paper gap so
+   it also reads on the accent-filled buttons. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.skip-link:focus { left: 12px; top: 12px; }
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+@media (max-width: 640px) {
+  .container { padding: 0 var(--container-pad-sm); }
+}
+
+/* Used by the archive filter to hide rows without inline styles. */
+.is-hidden { display: none !important; }
+
+/* Small uppercase label used above headings and in meta rows. */
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Shared page heading for the archive and calendar pages. */
+.page-head {
+  padding: 64px 0 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.page-head h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(34px, 4.6vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin-top: 10px;
+}
+.page-head p {
+  margin-top: 14px;
+  max-width: 56ch;
+  color: var(--ink-2);
+  font-size: 17px;
+}

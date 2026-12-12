@@ -1,13 +1,15 @@
 ---
 import { render } from "astro:content";
 import PostLayout from "../../layouts/PostLayout.astro";
-import { getPublishedPosts } from "../../lib/posts";
+import { getPostsWrittenIn, getPublishedPosts, postAlternates, postNeighbors } from "../../lib/posts";
 
 /**
- * Dynamic post route. Every non-draft post in content/posts/ produces
- * a page at /posts/<its-slug>/.
+ * Dynamic post route. Every non-draft Korean post (anything in
+ * content/posts/ or content/repo-only/ that is not under en/) produces
+ * a page at /posts/<its-slug>/. English translations are served by
+ * pages/en/posts/[...slug].astro.
  *
- * We route through `getPublishedPosts` (instead of a fresh
+ * We route through `getPostsWrittenIn` (instead of a fresh
  * `getCollection` filter call) so that "what counts as published" is
  * defined in exactly one place — `lib/posts.ts`. If we later need to
  * exclude future-dated posts, gate by a `published-at` field, etc.,
@@ -17,14 +19,20 @@ import { getPublishedPosts } from "../../lib/posts";
  * the bare slug. No regex stripping needed.
  */
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
+  const posts = await getPostsWrittenIn("ko");
+  const english = await getPostsWrittenIn("en");
+  const listed = await getPublishedPosts("ko");
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      alternates: postAlternates(post, [...posts, ...english]),
+      ...postNeighbors(post, listed),
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, alternates, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
 <PostLayout
@@ -34,6 +42,11 @@ const { Content } = await render(post);
   date={post.data.date}
   dek={post.data.dek}
   readTime={post.data.readtime}
+  tags={post.data.tags}
+  lang="ko"
+  alternates={alternates}
+  newer={newer}
+  older={older}
 >
   <Content />
 </PostLayout>

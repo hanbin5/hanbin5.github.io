@@ -1,445 +1,810 @@
 ---
 /**
- * AboutSection — author profile + CV (research, projects, education, skills).
- * Shared between the home page (as its lead section) and /about (standalone).
+ * Shared CV for the home page and /about, in either language.
+ * All copy lives in src/i18n/about.ts; this file only lays it out.
+ *
+ * Order: short intro, Publications, Research, Projects, Education,
+ * Coursework, Skills, Contact. Research / project / publication entries show
+ * their real media as a thumbnail and open key facts on hover or focus (open by
+ * default on touch devices); the summary and the links never depend on hover.
  */
+import EntryMedia from "./EntryMedia.astro";
+import { about, publication, showcase, type Entry } from "../i18n/about";
+import { localePath, type Lang } from "../i18n";
+
+export interface Props {
+  lang?: Lang;
+}
+const { lang = "ko" } = Astro.props;
+const t = about[lang];
+const pub = publication;
+const postUrl = (slug: string) => localePath(lang, `/posts/${slug}/`);
+const linkHref = (href: string) => (href.startsWith("/") ? localePath(lang, href) : href);
+
+// The publication is an entry too, so it shares the hover / focus panel below.
+const pubEntry: Entry = {
+  title: pub.title,
+  details: t.publication.details,
+  media: {
+    kind: "images",
+    items: [
+      { src: pub.figure.src, alt: t.publication.figureAlt, width: pub.figure.width, height: pub.figure.height },
+    ],
+    caption: t.publication.figureCaption,
+  },
+};
+const sections = [
+  { id: "publications", heading: t.headings.publications, entries: [pubEntry], isPublication: true },
+  { id: "research", heading: t.headings.research, entries: t.research, isPublication: false },
+  { id: "projects", heading: t.headings.projects, entries: t.projects, isPublication: false },
+];
+const railItems = [
+  { id: "publications", label: t.headings.publications },
+  { id: "research", label: t.headings.research },
+  { id: "projects", label: t.headings.projects },
+  { id: "education", label: t.headings.education },
+  { id: "coursework", label: t.headings.coursework },
+  { id: "skills", label: t.headings.skills },
+  { id: "contact", label: t.contact.heading },
+];
+const indexOf = (id: string) => String(railItems.findIndex((r) => r.id === id) + 1).padStart(2, "0");
+
+// The small image mosaic beside the intro: the thumbnail of a few entries, picked by slug
+// in src/i18n/about.ts (`showcase`) and labelled with the name before the dash / colon.
+const allEntries = [...t.research, ...t.projects];
+const tileSource = (entry: Entry): string | undefined => {
+  const m = entry.media;
+  if (!m) return undefined;
+  return m.kind === "images" ? m.items[0]?.src : m.poster;
+};
+const showcaseTiles = showcase
+  .map((slug) => allEntries.find((e) => e.slug === slug))
+  .filter((e): e is Entry => Boolean(e))
+  .map((e) => ({
+    slug: e.slug as string,
+    src: tileSource(e),
+    label: e.title.split(/ — |: /)[0],
+  }))
+  .filter((tile): tile is { slug: string; src: string; label: string } => Boolean(tile.src));
 ---
-<section class="about">
+<section class="cv">
   <div class="container">
-    <div class="about-head">
-      <div class="kicker">§ About</div>
-      <h1>Hanbin Oh</h1>
-      <p class="lede">
-        컴퓨터 비전에서 실제 세상을 수학적으로 모델링하는 방법을 개선해
-        문제를 해결하는 것에 관심이 있습니다.
-      </p>
-    </div>
-
-    <div class="about-grid">
-      <!-- ============ left: portrait + meta ============ -->
-      <aside class="about-portrait">
-        <div class="portrait-frame">
-          <img src="/attachments/hanbin-oh.png" alt="Hanbin Oh" />
-        </div>
-
-        <dl class="about-meta">
-          <dt>Name</dt>
-          <dd>오한빈 (Hanbin Oh)</dd>
-
-          <dt>Affiliation</dt>
-          <dd>중앙대학교 소프트웨어학부 학사과정 3학년</dd>
-
-          <dt>Interests</dt>
-          <dd>3D vision, robot learning, structure-preserving generative models</dd>
-
-          <dt>Email</dt>
-          <dd><a href="mailto:hanbinftr55@cau.ac.kr">hanbinftr55@cau.ac.kr</a></dd>
-
-          <dt>GitHub</dt>
-          <dd><a href="https://github.com/hanbin5">github.com/hanbin5</a></dd>
+    <header class="intro">
+      <img
+        class="portrait"
+        src="/figures/profile/hanbin-oh-264.webp"
+        alt={t.portraitAlt}
+        width="132"
+        height="165"
+        decoding="async"
+      />
+      <div class="intro-head">
+        <p class="eyebrow">{t.kicker}</p>
+        <h1>{t.name}</h1>
+      </div>
+      <div class="intro-body">
+        <p class="lede">{t.lede}</p>
+        <dl class="facts">
+          {t.meta.map((row) => (
+            <div class="fact">
+              <dt>{row.label}</dt>
+              <dd>
+                {row.label === "Interests" ? (
+                  <ul class="chips">
+                    {row.value.split(", ").map((v) => <li>{v}</li>)}
+                  </ul>
+                ) : row.href ? (
+                  <a href={row.href}>{row.value}</a>
+                ) : (
+                  row.value
+                )}
+              </dd>
+            </div>
+          ))}
         </dl>
-      </aside>
+      </div>
 
-      <!-- ============ right: prose columns ============ -->
-      <div class="about-body">
-        <!-- ---------- research ---------- -->
-        <h2>Research experience</h2>
+      {showcaseTiles.length > 0 && (
+        <ul class="showcase" aria-label={t.showcaseLabel}>
+          {showcaseTiles.map((tile) => (
+            <li>
+              <a class="tile" href={postUrl(tile.slug)}>
+                <img src={tile.src} alt="" width="320" height="240" decoding="async" />
+                <span class="tile-label">{tile.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
 
-        <article class="entry">
-          <h3>U-ARE-ME 재현 및 확장 연구</h3>
-          <p class="entry-meta">
-            Spatial Intelligence Lab @ CAU · 2025.09 – 2026.02 · 학부연구생
-          </p>
-          <p class="entry-ref">
-            Uncertainty-Aware Rotation Estimation in Manhattan Environments
-            (Patwardhan, Rhodes, Bae, Davison ·
-            <a href="https://arxiv.org/abs/2403.15583">arXiv:2403.15583</a>, 2024)
-            · 공식 구현 재현 후 자체 확장 실험 수행
-          </p>
-          <p>
-            카메라 보정값과 깊이 센서 없이 단일 RGB 프레임의 <strong>surface normal</strong>
-            예측과 Manhattan World 가정만으로 <strong>SO(3) 다양체 위에서 카메라 회전과
-            불확실성을 동시에 최적화</strong>하는 파이프라인을 재현해 원 논문의 성능을
-            검증했습니다. 이후 카메라 움직임의 전환(<strong>motion transition</strong>)이
-            급격한 영상에서 프레임 간 회전 추정이 불안정해지는 구간을 개선 대상으로
-            정의하고, 영상의 흔들림 정도를 정량화하는 지표를 설계해 흔들림 크기와 회전
-            추정 오차 사이의 관계 및 다중 프레임 최적화가 무너지는 조건을 분석했습니다.
-            이를 바탕으로 장면 전체가 하나의 직교 구조를 따른다는 가정을 여러 개의 국소
-            직교 구조로 완화한 <strong>Mixture of Manhattan World</strong>와
-            <strong>motion blur를 이용한 optical flow 추정</strong>을 확장 방안으로 함께
-            검토했으며, 실제 공간에 더 잘 맞는 가정으로 정확도를 개선하는 방향입니다
-            (설계 단계까지 진행).
-          </p>
-        </article>
+    <div class="cv-layout">
+      <nav class="rail" aria-label={t.sectionsLabel}>
+        <ol>
+          {railItems.map((item) => (
+            <li><a href={`#${item.id}`}>{item.label}</a></li>
+          ))}
+        </ol>
+      </nav>
 
-        <article class="entry">
-          <h3>VLA action expert의 flow matching 개선</h3>
-          <p class="entry-meta">2026.05 – 현재</p>
-          <p>
-            VLA의 <strong>action expert</strong>는 노이즈 분포를 행동 분포로 옮기는 경로를
-            <strong>flow matching</strong>으로 학습하며, 이 경로의 형태는 가우시안 가정에
-            기반한 고정된 변환으로 주어집니다. 이 변환이 전제하는 구조가 로봇의 행동
-            공간과 어긋나는 지점을 찾아, <strong>행동 공간의 구조를 반영하도록 경로의
-            형태를 다시 설계</strong>해 행동 생성 성능을 높이는 연구를 진행 중입니다.
-            또한 Structure-preserving generative dynamics 관점에서 로봇의 동역학에 더 잘
-            맞는 사전 가정을 flow matching에 반영하는 방향을 탐색하고 있습니다.
-          </p>
-        </article>
+      <div class="cv-main">
+        {sections.map((section) => (
+          <section class="block" id={section.id}>
+            <h2><span class="idx">{indexOf(section.id)}</span>{section.heading}</h2>
 
-        <!-- ---------- projects ---------- -->
-        <h2>Projects</h2>
+            {section.entries.map((entry) => {
+              const expandable = Boolean(entry.details?.length || entry.media?.caption);
+              return (
+                <article
+                  class:list={[
+                    "entry",
+                    { "has-more": expandable, "has-media": Boolean(entry.media), "entry--pub": section.isPublication },
+                  ]}
+                >
+                  <div class="entry-body">
+                    {section.isPublication ? (
+                      <>
+                        <p class="pub-status">
+                          <span class="pub-badge">{pub.status}</span>
+                          <span class="pub-year">{pub.year}</span>
+                        </p>
+                        <h3 lang="en">{entry.title}</h3>
+                        <p class="pub-authors" lang="en">
+                          {pub.authors.map((author, i) => (
+                            <>
+                              {i > 0 && ", "}
+                              {author === pub.highlightedAuthor ? <strong>{author}</strong> : author}
+                            </>
+                          ))}
+                        </p>
+                        <p class="pub-venue">{t.publication.venue}</p>
+                        <p class="pub-tldr">
+                          <span class="tldr-label">TL;DR</span>{t.publication.tldr}
+                        </p>
+                        <ul class="pub-links">
+                          {pub.links.map((link, i) => (
+                            <li>
+                              <a class:list={["btn", { "btn-primary": i === 0 }]} href={link.href}>{link.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <h3>{entry.title}</h3>
+                        {(entry.meta || entry.metaLink) && (
+                          <p class="entry-meta">
+                            {entry.meta}
+                            {entry.meta && entry.metaLink && " · "}
+                            {entry.metaLink && <a href={entry.metaLink.href}>{entry.metaLink.label}</a>}
+                          </p>
+                        )}
+                        {entry.summary && <p class="entry-summary">{entry.summary}</p>}
+                      </>
+                    )}
 
-        <article class="entry">
-          <h3>Indory — 실내 배송 로봇</h3>
-          <p class="entry-meta">
-            캡스톤 ·
-            <a href="https://github.com/capstone-indory">github.com/capstone-indory</a>
-          </p>
-          <p>
-            라스트마일 물류의 실내 구간을 자율 주행으로 처리하는 로봇 시스템입니다.
-            NVIDIA <strong>Isaac Sim</strong> 위에 로봇이 주행할 실내 공간을 시뮬레이션으로
-            구축했습니다. 그리고 실제 로봇에서 <strong>teleoperation</strong> 환경을 구축해
-            시연 데이터를 수집하고, 그 데이터로 <strong>Vision-Language-Action(VLA)
-            모델</strong>을 학습시킨 뒤 성능을 검증하는 전 주기를 수행했습니다. 시스템
-            측면에서는 카메라 3대의 데이터를 AI 서버로 빠르게 전송하고 로봇의 행동 데이터를
-            실시간으로 되받는 파이프라인을 설계했으며, 여기에 모니터링·관제 시스템을
-            통합해 로봇의 상태를 확인하고 제어할 수 있도록 구성했습니다.
-          </p>
-          <div class="video-embed">
-            <iframe
-              src="https://www.youtube.com/embed/DhAfgjuVP2I"
-              title="Indory demo video"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen
-            ></iframe>
+                    {(entry.slug || section.isPublication || expandable) && (
+                      <p class="entry-actions">
+                        {(entry.slug || section.isPublication) && (
+                          <a class="entry-more" href={postUrl(entry.slug ?? pub.slug)}>{t.readMore}</a>
+                        )}
+                        {expandable && <span class="entry-hint" aria-hidden="true">{t.detailsLabel}</span>}
+                      </p>
+                    )}
+
+                    {entry.details?.length ? (
+                      <div class="entry-expand">
+                        <div class="entry-expand-inner">
+                          <ul class="entry-details">
+                            {entry.details.map((line) => <li>{line}</li>)}
+                          </ul>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {entry.media && (
+                    <div class="entry-aside">
+                      <EntryMedia media={entry.media} title={entry.title} playLabel={t.playVideo} />
+                      {entry.media.caption && (
+                        <div class="entry-expand">
+                          <div class="entry-expand-inner">
+                            <p class="entry-caption">{entry.media.caption}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        ))}
+
+        <section class="block" id="education">
+          <h2><span class="idx">{indexOf("education")}</span>{t.headings.education}</h2>
+          {t.education.map((entry) => (
+            <article class="row">
+              {entry.meta && <p class="row-meta">{entry.meta}</p>}
+              <div>
+                <h3>{entry.title}</h3>
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section class="block" id="coursework">
+          <h2><span class="idx">{indexOf("coursework")}</span>{t.headings.coursework}</h2>
+          {t.coursework.map((entry) => (
+            <article class="row">
+              {entry.meta && <p class="row-meta">{entry.meta}</p>}
+              <div>
+                <h3>{entry.title}</h3>
+                {entry.summary && <p>{entry.summary}</p>}
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section class="block" id="skills">
+          <h2><span class="idx">{indexOf("skills")}</span>{t.headings.skills}</h2>
+          <div class="skills">
+            {t.skills.map((skill) => (
+              <div class="skill">
+                <h3>{skill.name}</h3>
+                <p>{skill.description}</p>
+              </div>
+            ))}
           </div>
-        </article>
+        </section>
 
-        <!-- ---------- education ---------- -->
-        <h2>Education</h2>
-
-        <article class="entry">
-          <h3>중앙대학교 소프트웨어대학 소프트웨어학부</h3>
-          <p class="entry-meta">학사과정 3학년 재학</p>
-        </article>
-
-        <!-- ---------- coursework ---------- -->
-        <h2>Self-directed coursework</h2>
-
-        <article class="entry">
-          <h3>Stanford CS231A: Computer Vision — From 3D Reconstruction to Recognition</h3>
-          <p class="entry-meta">공개 강의 · 스터디 그룹 수강</p>
-          <p>
-            카메라 모델과 캘리브레이션, 에피폴라 기하, 스테레오 및 다중 시점 3D
-            복원(SfM), 3차원 point cloud 표현과 정합, 3D 인식까지 강의·과제 기반으로
-            학습했습니다.
-          </p>
-        </article>
-
-        <!-- ---------- skills ---------- -->
-        <h2>Skills</h2>
-
-        <div class="skill">
-          <p class="skill-name">3D Vision</p>
-          <p class="skill-desc">
-            사진과 영상만으로 카메라가 어디서 어느 방향을 보고 찍었는지 알아내고, 장면의
-            3차원 형태를 복원할 수 있습니다. 그 결과를 얼마나 믿을 수 있는지도 함께
-            계산합니다.
-          </p>
-          <ul class="skill-tags">
-            <li>Surface normal estimation</li>
-            <li>Manhattan World / SO(3) 최적화</li>
-            <li>Multi-view 3D reconstruction (SfM)</li>
-            <li>SLAM</li>
-          </ul>
-        </div>
-
-        <div class="skill">
-          <p class="skill-name">Robotics</p>
-          <p class="skill-desc">
-            로봇이 움직일 공간을 가상 환경으로 만들고, 사람이 조작한 시연을 데이터로 모아
-            로봇이 스스로 움직이도록 학습시킨 뒤 실제 기체에서 검증할 수 있습니다.
-          </p>
-          <ul class="skill-tags">
-            <li>NVIDIA Isaac Sim</li>
-            <li>IsaacLab</li>
-            <li>LeRobot</li>
-            <li>Teleoperation 환경 구축</li>
-            <li>VLA 모델 학습·검증</li>
-          </ul>
-        </div>
-
-        <div class="skill">
-          <p class="skill-name">Generative model</p>
-          <p class="skill-desc">
-            데이터를 만들어내는 생성 모델의 수학적 구조를 설계하고 개선할 수 있습니다.
-          </p>
-          <ul class="skill-tags">
-            <li>Flow matching</li>
-            <li>Neural operators</li>
-            <li>Structure-preserving generative models</li>
-          </ul>
-        </div>
-
-        <div class="skill">
-          <p class="skill-name">Engineering</p>
-          <p class="skill-desc">
-            딥러닝 학습용 서버를 직접 구축해 운용하고, 결과를 확인할 웹 서비스까지 만들 수
-            있습니다.
-          </p>
-          <ul class="skill-tags">
-            <li>Linux</li>
-            <li>CUDA GPU 학습 환경(자체 홈랩) 구축·운용</li>
-            <li>Spring Boot / React / MySQL</li>
-          </ul>
-        </div>
+        <section class="block" id="contact">
+          <h2><span class="idx">{indexOf("contact")}</span>{t.contact.heading}</h2>
+          <div class="contact-panel">
+            <p class="contact-lead">{t.contact.lead}</p>
+            <div class="contact-grid">
+              {t.contact.items.map((item) => (
+                <a class="contact-card" href={linkHref(item.href)}>
+                  <span class="contact-label">{item.label}</span>
+                  <span class="contact-value">{item.value}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* ===== About section — scoped styles ===== */
-
-  .about {
-    padding: 56px 0 96px;
+  .cv {
+    padding-bottom: 40px;
     /* Korean breaks at any character by default, which shreds words across
-       lines. keep-all breaks on spaces instead; overflow-wrap is the escape
-       hatch for a long Latin term that cannot fit its own line. */
+       lines; keep-all breaks on spaces, overflow-wrap handles a long Latin term. */
     word-break: keep-all;
     overflow-wrap: break-word;
   }
 
-  .about-head {
-    max-width: 960px;
-    margin: 0 auto 56px;
-    padding-bottom: 28px;
+  /* ---------- intro: compact portrait, name, one-sentence bio ---------- */
+  .intro {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr) 328px;
+    grid-template-areas:
+      "portrait head showcase"
+      "portrait body showcase";
+    column-gap: 40px;
+    row-gap: 14px;
+    align-items: start;
+    padding: 56px 0 44px;
     border-bottom: 1px solid var(--line);
   }
-  .about-head .kicker {
-    font-family: var(--mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-    color: var(--accent-bright);
-    margin-bottom: 14px;
+  /* a faint dot grid, like the paper of a lab notebook, fading out from the top-right corner */
+  .intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: calc(var(--container-pad) * -1);
+    bottom: 0;
+    width: min(58%, 640px);
+    background: radial-gradient(circle, rgb(var(--cau-blue-rgb) / 0.3) 1.1px, transparent 1.6px) 0 0 / 22px 22px;
+    -webkit-mask-image: radial-gradient(130% 130% at 100% 0%, #000 0%, transparent 64%);
+    mask-image: radial-gradient(130% 130% at 100% 0%, #000 0%, transparent 64%);
+    pointer-events: none;
   }
-  .about-head h1 {
-    font-family: var(--serif);
-    font-weight: 900;
-    font-size: clamp(48px, 6vw, 84px);
-    letter-spacing: -0.03em;
-    line-height: 1;
-    margin-bottom: 20px;
+  .portrait {
+    grid-area: portrait;
+    width: 132px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 20px;
+    object-fit: cover;
+    box-shadow: var(--shadow);
   }
-  .about-head .lede {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 300;
-    font-size: clamp(18px, 2vw, 22px);
-    line-height: 1.5;
-    color: var(--muted);
-    max-width: 60ch;
-  }
+  .intro-head { grid-area: head; align-self: end; }
+  .intro-body { grid-area: body; }
 
-  .about-grid {
+  /* four real thumbnails, each linking to its write-up */
+  .showcase {
+    grid-area: showcase;
     display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 64px;
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-self: center;
   }
-
-  /* ---------- portrait column ---------- */
-  .about-portrait {
-    position: sticky;
-    top: 32px;
-  }
-  .portrait-frame {
-    aspect-ratio: 3 / 4;
+  .showcase li:nth-child(even) { transform: translateY(20px); }
+  .tile {
     position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    margin-bottom: 28px;
-    background: var(--royal-gradient-a);
+    border-radius: 12px;
+    background: var(--fill);
+    box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.1), 0 14px 26px -18px rgb(var(--ink-rgb) / 0.5);
   }
-  .portrait-frame img {
+  .tile img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: top center;
-    display: block;
+    transition: transform 0.6s var(--ease);
   }
-
-  .about-meta {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 10px 20px;
-    font-size: 13px;
-    line-height: 1.45;
+  .tile:hover img,
+  .tile:focus-visible img { transform: scale(1.07); }
+  .tile-label {
+    position: absolute;
+    left: 7px;
+    bottom: 7px;
+    max-width: calc(100% - 14px);
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgb(var(--ink-rgb) / 0.82);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
   }
-  .about-meta dt {
-    font-family: var(--mono);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    padding-top: 2px;
-  }
-  .about-meta dd {
-    font-family: var(--serif);
-    font-weight: 400;
-    color: var(--ink);
-  }
-  .about-meta dd a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .about-meta dd a:hover { color: var(--accent-bright); }
-
-  /* ---------- prose column ---------- */
-  .about-body {
-    font-family: var(--serif);
-    font-weight: 300;
-    font-size: 18px;
-    line-height: 1.7;
-    color: var(--ink);
-  }
-  .about-body h2 {
+  .intro h1 {
+    margin-top: 8px;
     font-family: var(--serif);
     font-weight: 700;
-    font-size: 22px;
-    letter-spacing: -0.01em;
-    margin: 48px 0 22px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--ink);
+    font-size: clamp(44px, 6.4vw, 76px);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
-  .about-body h2:first-child { margin-top: 0; }
-  .about-body p {
-    margin-bottom: 16px;
-    max-width: 62ch;
+  .lede {
+    max-width: 34em;
+    font-family: var(--serif);
+    font-size: clamp(18px, 2vw, 23px);
+    line-height: 1.55;
+    color: var(--ink-2);
   }
-  .about-body a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 8px;
+    margin-top: 24px;
+    font-size: 14.5px;
   }
-  .about-body a:hover { color: var(--accent-bright); }
-  .about-body strong { font-weight: 700; }
+  .fact { display: contents; }
+  .fact dt {
+    padding-top: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .fact dd { color: var(--ink); }
+  .fact dd a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .fact dd a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li {
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
 
-  /* ---------- CV entry ---------- */
-  /* One research position / project / degree. The dotted rule separates
-     siblings without competing with the solid h2 rule above the group. */
+  /* ---------- layout: section index on the left, content on the right ---------- */
+  .cv-layout {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 56px;
+    padding-top: 28px;
+  }
+  .rail {
+    position: sticky;
+    top: calc(var(--topbar-h) + 32px);
+    align-self: start;
+    padding-top: 22px;
+  }
+  .rail ol { border-left: 1px solid var(--line); }
+  .rail a {
+    display: block;
+    margin-left: -1px;
+    padding: 6px 0 6px 14px;
+    border-left: 2px solid transparent;
+    font-size: 13.5px;
+    color: var(--muted);
+    transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+  .rail a:hover { color: var(--ink); }
+  .rail a[aria-current="location"] {
+    color: var(--ink);
+    font-weight: 600;
+    border-left-color: var(--accent);
+  }
+
+  .block { margin-bottom: 64px; }
+  .block > h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .idx {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  /* ---------- entries: text on the left, real media on the right ---------- */
   .entry {
-    padding-bottom: 32px;
-    margin-bottom: 32px;
-    border-bottom: 1px dotted var(--line-soft);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px 36px;
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
   }
-  .entry:last-child {
-    padding-bottom: 0;
-    margin-bottom: 0;
-    border-bottom: none;
+  .entry.has-media { grid-template-columns: minmax(0, 1fr) 320px; }
+  .entry-body { min-width: 0; }
+  .entry-aside { min-width: 0; }
+
+  /* soft card that appears behind a row while it is open */
+  .entry.has-more::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 10px -20px;
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transition: opacity 0.25s var(--ease);
   }
+  .entry.has-more:hover::before,
+  .entry.has-more:focus-within::before { opacity: 1; }
+
   .entry h3 {
     font-family: var(--serif);
     font-weight: 700;
-    font-size: 19px;
-    line-height: 1.35;
+    font-size: 22px;
+    line-height: 1.3;
     letter-spacing: -0.01em;
-    margin-bottom: 8px;
-    max-width: 62ch;
   }
-  /* Affiliation · period · title. Mono for the tabular feel, but no
-     uppercase/wide tracking — both wreck Korean glyph spacing. */
   .entry-meta {
-    font-family: var(--mono);
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .entry-meta a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .entry-summary {
+    margin-top: 12px;
+    max-width: 64ch;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+
+  .entry-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .entry-more { font-weight: 600; color: var(--accent); }
+  .entry-more:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 4px; }
+  .entry-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .entry-hint::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 0.25s var(--ease);
+  }
+  .entry.has-more:hover .entry-hint::after,
+  .entry.has-more:focus-within .entry-hint::after { transform: rotate(-135deg) translate(-2px, 0); }
+
+  /* key facts: collapsed until the row is hovered or focused */
+  .entry-expand {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s var(--ease);
+  }
+  .entry-expand-inner { min-height: 0; overflow: hidden; }
+  .entry.has-more:hover .entry-expand,
+  .entry.has-more:focus-within .entry-expand { grid-template-rows: 1fr; }
+  .entry-details {
+    display: grid;
+    gap: 9px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  .entry-details li { position: relative; padding-left: 16px; }
+  .entry-details li::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 0.75em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .entry-caption {
+    margin-top: 10px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ---------- publication feature: always a card ---------- */
+  .entry--pub {
+    margin-top: 28px;
+    padding: 32px 34px 30px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow);
+  }
+  .entry--pub.has-more::before { display: none; }
+  .entry--pub.has-media { grid-template-columns: minmax(0, 1fr) minmax(0, 44%); }
+  .pub-status { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .pub-badge {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .pub-year { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .entry--pub h3 { font-size: 26px; line-height: 1.25; }
+  .pub-authors { margin-top: 10px; font-size: 16px; color: var(--ink-2); }
+  .pub-authors strong {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .pub-venue { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .pub-tldr { margin-top: 14px; max-width: 64ch; font-size: 15.5px; line-height: 1.75; color: var(--ink-2); }
+  .tldr-label {
+    margin-right: 9px;
     font-size: 11.5px;
-    letter-spacing: 0.04em;
-    line-height: 1.6;
-    color: var(--muted);
-    margin-bottom: 14px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
   }
-  .entry-meta a { color: var(--accent); }
-  /* Paper being reproduced / extended — set apart from the author's own prose. */
-  .entry-ref {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--muted);
-    border-left: 2px solid var(--line-soft);
-    padding-left: 14px;
-    margin-bottom: 16px;
+  .pub-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 15px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
   }
-  .entry > p:last-child { margin-bottom: 0; }
+  .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+
+  /* ---------- education / coursework ---------- */
+  .row {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 6px 32px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row-meta { padding-top: 4px; font-size: 13px; color: var(--muted); }
+  .row h3 { font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.35; }
+  .row p { margin-top: 6px; max-width: 64ch; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
 
   /* ---------- skills ---------- */
+  .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
   .skill {
-    padding-bottom: 24px;
-    margin-bottom: 24px;
-    border-bottom: 1px dotted var(--line-soft);
+    padding: 22px 24px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
   }
-  .skill:last-child {
-    padding-bottom: 0;
-    margin-bottom: 0;
-    border-bottom: none;
+  .skill::before {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 3px;
+    margin-bottom: 14px;
+    background: var(--accent);
   }
-  .skill-name {
-    font-family: var(--mono);
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--accent-bright);
-    margin-bottom: 8px;
-  }
-  .skill-desc {
-    font-size: 17px;
-    margin-bottom: 12px;
-  }
-  /* Static labels, not the archive's interactive .chip — no hover/cursor. */
-  .skill-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 0;
-    margin: 0;
-    max-width: 62ch;
-  }
-  .skill-tags li {
-    font-family: var(--mono);
-    font-size: 11px;
-    line-height: 1.2;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    border: 1px solid var(--line-soft);
-    padding: 6px 10px;
-  }
+  .skill h3 { font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.35; }
+  .skill p { margin-top: 8px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
 
-  .video-embed {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    margin: 0;
-    max-width: 62ch;
-    background: var(--ink);
+  /* ---------- contact: the one solid CAU-blue panel on the page ---------- */
+  .contact-panel {
+    margin-top: 24px;
+    padding: 38px 38px 34px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--cau-blue) 0%, var(--accent-hover) 100%);
+    color: var(--on-accent);
+    box-shadow: 0 24px 40px -28px rgb(var(--cau-blue-rgb) / 0.8);
   }
-  .video-embed iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  .contact-lead {
+    max-width: 26em;
+    font-family: var(--serif);
+    font-size: clamp(21px, 2.4vw, 27px);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .contact-card {
+    display: block;
+    padding: 18px 20px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.1);
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .contact-card:hover { border-color: #fff; background: rgb(255 255 255 / 0.18); transform: translateY(-2px); }
+  .contact-label { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-soft); }
+  .contact-card:hover .contact-label { color: #fff; }
+  .contact-value { display: block; margin-top: 6px; font-size: 15px; color: var(--on-accent); overflow-wrap: anywhere; }
+  .contact-card:focus-visible { outline-color: #fff; }
+
+  /* ---------- touch / no hover: details are simply open ---------- */
+  @media (hover: none) {
+    .entry-expand { grid-template-rows: 1fr; }
+    .entry-hint { display: none; }
+    .entry.has-more::before { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entry.has-more::before,
+    .entry-expand,
+    .entry-hint::after,
+    .contact-card { transition: none; }
+    .contact-card:hover { transform: none; }
   }
 
   /* ---------- responsive ---------- */
-  @media (max-width: 920px) {
-    .about-grid {
-      grid-template-columns: 1fr;
-      gap: 40px;
+  @media (max-width: 1119px) {
+    /* no room beside the text: the thumbnails become a row of four under it */
+    .intro {
+      grid-template-columns: 132px minmax(0, 1fr);
+      grid-template-areas:
+        "portrait head"
+        "portrait body"
+        "showcase showcase";
     }
-    .about-portrait {
-      position: static;
-      max-width: 400px;
-      margin: 0 auto;
+    .showcase { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; align-self: start; }
+    .showcase li:nth-child(even) { transform: none; }
+  }
+  @media (max-width: 1000px) {
+    .cv-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rail { display: none; }
+    .entry.has-more::before { inset: 10px -12px; }
+    .entry--pub.has-more::before { display: none; }
+  }
+  @media (max-width: 860px) {
+    .entry.has-media,
+    .entry--pub.has-media { grid-template-columns: minmax(0, 1fr); }
+    /* media first on a phone, so the page is led by the real imagery */
+    .entry.has-media > .entry-aside { order: -1; }
+    .entry--pub { padding: 24px 20px 24px; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .skills,
+    .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .contact-panel { padding: 28px 22px 24px; }
+  }
+  @media (max-width: 640px) {
+    /* the container's side padding is narrower here; bleed by exactly that much */
+    .intro::before { right: calc(var(--container-pad-sm) * -1); }
+  }
+  @media (max-width: 560px) {
+    .intro {
+      grid-template-columns: 96px minmax(0, 1fr);
+      grid-template-areas:
+        "portrait head"
+        "body body";
+      column-gap: 18px;
+      padding: 36px 0 32px;
     }
+    .showcase { display: none; }
+    .portrait { width: 96px; border-radius: 16px; }
+    .intro-head { align-self: center; }
+    .intro h1 { font-size: 40px; }
+    .facts { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+    .fact { display: block; margin-top: 10px; }
+    .block > h2 { font-size: 26px; }
+    .entry h3 { font-size: 20px; }
+    .entry--pub h3 { font-size: 22px; }
   }
 </style>
+
+<script>
+  // Highlights the section nearest the top of the viewport in the index on the left.
+  // The reading line is the anchor offset (html scroll-padding-top) plus a little
+  // tolerance, so the section a link scrolls to is the one it highlights.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".rail a"));
+  const targets = links
+    .map((a) => ({ a, el: document.getElementById(a.hash.slice(1)) }))
+    .filter((t): t is { a: HTMLAnchorElement; el: HTMLElement } => Boolean(t.el));
+
+  if (targets.length) {
+    let active: HTMLAnchorElement | null = null;
+    const update = () => {
+      const line =
+        (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80) + 8;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let chosen = targets[0];
+      for (const t of targets) {
+        if (t.el.getBoundingClientRect().top <= line) chosen = t;
+      }
+      if (atBottom) chosen = targets[targets.length - 1];
+      if (chosen.a === active) return;
+      active?.removeAttribute("aria-current");
+      chosen.a.setAttribute("aria-current", "location");
+      active = chosen.a;
+    };
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        update();
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+  }
+</script>

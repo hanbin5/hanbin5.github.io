@@ -1,0 +1,342 @@
+---
+/**
+ * The archive page body, shared by /archive/ (Korean) and /en/archive/.
+ * The page files supply the layout; this component renders the listing and
+ * its client-side filter (category chips, plus a collapsible project list).
+ */
+import { getPublishedPosts, longDate, postHref, postLang } from "../lib/posts";
+import { CATEGORIES } from "../content/categories";
+import { ui, type Lang } from "../i18n";
+
+export interface Props {
+  lang?: Lang;
+}
+const { lang = "ko" } = Astro.props;
+
+const L = {
+  ko: { all: "전체", projects: "프로젝트", category: "분류", reset: "필터 초기화" },
+  en: { all: "All", projects: "Projects", category: "Category", reset: "Reset filters" },
+}[lang];
+const countLabel = (n: number) => (lang === "ko" ? `${n}개의 글` : `${n} ${n === 1 ? "entry" : "entries"}`);
+
+const posts = await getPublishedPosts(lang);
+
+// Projects are the posts' tags, most-used first.
+const tagCounts = new Map<string, number>();
+posts.forEach((p) => p.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
+const projects = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .map(([tag, count]) => ({ tag, count }));
+
+// Categories are a closed list (src/content/categories.ts); only those in use are shown.
+const categoryCounts = new Map<string, number>();
+posts.forEach((p) => categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1));
+const categories = CATEGORIES.map((c) => ({ category: c, count: categoryCounts.get(c) ?? 0 })).filter((c) => c.count > 0);
+---
+<section class="archive" id="archive" data-lang={lang}>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">Archive</p>
+      <h1>Archive</h1>
+      <p>{ui[lang].archiveIntro}</p>
+    </header>
+
+    <div class="filters">
+      <div class="filter-line">
+        <div class="chip-row" role="group" aria-label={L.category} data-filter-axis="category">
+          <button type="button" class="chip active" aria-pressed="true" data-category="">
+            {L.all} <span class="count">{posts.length}</span>
+          </button>
+          {categories.map(({ category, count }) => (
+            <button type="button" class="chip" aria-pressed="false" data-category={category}>
+              {category} <span class="count">{count}</span>
+            </button>
+          ))}
+        </div>
+        <p class="archive-count" aria-live="polite">{countLabel(posts.length)}</p>
+      </div>
+
+      {projects.length > 0 && (
+        <details class="project-filter" id="project-filter">
+          <summary>
+            <span class="summary-label">{L.projects}</span>
+            <span class="summary-count">{projects.length}</span>
+            <span class="summary-active" hidden></span>
+          </summary>
+          <div class="chip-row" role="group" aria-label={L.projects} data-filter-axis="tag">
+            <button type="button" class="chip active" aria-pressed="true" data-tag="">
+              {L.all} <span class="count">{posts.length}</span>
+            </button>
+            {projects.map(({ tag, count }) => (
+              <button type="button" class="chip" aria-pressed="false" data-tag={tag}>
+                {tag} <span class="count">{count}</span>
+              </button>
+            ))}
+          </div>
+        </details>
+      )}
+
+      <button type="button" id="filter-reset" class="filter-reset" hidden>{L.reset}</button>
+    </div>
+
+    <div class="archive-list">
+      {posts.map((p) => (
+        <a
+          class="archive-row"
+          href={postHref(p) + "/"}
+          lang={postLang(p)}
+          data-tags={JSON.stringify(p.data.tags)}
+          data-category={p.data.category}
+        >
+          <span class="date">{longDate(p.data.date)}</span>
+          <span class="main">
+            <span class="title" set:html={p.data.title}></span>
+            {p.data.dek && <span class="dek">{p.data.dek}</span>}
+          </span>
+          <span class="meta">
+            <span class="cat">{p.data.category}{postLang(p) !== lang ? ` · ${ui[lang].originalLanguageNote}` : ""}</span>
+            <span class="read">{p.data.readtime ?? ""}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <p class="archive-empty" id="archive-empty" hidden>{ui[lang].archiveEmpty}</p>
+  </div>
+</section>
+
+<style>
+  .archive { padding-bottom: 48px; }
+
+  .filters { display: grid; gap: 14px; margin-bottom: 8px; }
+  .filter-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease), background 0.15s var(--ease), color 0.15s var(--ease);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip .count { font-size: 12px; color: var(--muted); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip.active .count { color: rgb(255 255 255 / 0.82); }
+  .archive-count { font-size: 13.5px; color: var(--muted); }
+
+  .project-filter summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 0;
+    list-style: none;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .project-filter summary::-webkit-details-marker { display: none; }
+  .project-filter summary::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s var(--ease);
+  }
+  .project-filter[open] summary::before { transform: rotate(45deg); }
+  .project-filter summary:hover { color: var(--ink); }
+  .summary-count { font-weight: 400; color: var(--muted); }
+  .summary-active {
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-size: 12.5px;
+  }
+  .project-filter .chip-row { margin-top: 10px; }
+
+  .filter-reset {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .filter-reset:hover { color: var(--accent-hover); }
+
+  .archive-list { margin-top: 16px; border-top: 2px solid var(--ink); }
+  .archive-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 150px;
+    gap: 6px 28px;
+    align-items: baseline;
+    padding: 22px 8px;
+    border-bottom: 1px solid var(--line);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    transition: background 0.15s var(--ease);
+  }
+  .archive-row:hover { background: var(--paper-2); }
+  .archive-row .date { font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .archive-row .main { display: block; min-width: 0; }
+  .archive-row .title {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 21px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .archive-row:hover .title { color: var(--accent); }
+  .archive-row .dek {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin-top: 6px;
+    max-width: 68ch;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .archive-row .meta { display: grid; gap: 2px; justify-items: end; text-align: right; font-size: 13px; color: var(--muted); }
+  .archive-row .cat { font-weight: 600; color: var(--ink-2); }
+
+  .archive-empty { padding: 48px 0; text-align: center; color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .archive-row { grid-template-columns: minmax(0, 1fr); padding: 20px 0; }
+    .archive-row .meta { grid-auto-flow: column; justify-content: start; justify-items: start; text-align: left; gap: 14px; }
+    .archive-row .date { order: -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chip, .archive-row, .project-filter summary::before { transition: none; }
+  }
+</style>
+
+<script>
+  /**
+   * Client-side filter: category chips and project (tag) chips, AND-combined.
+   * Each row carries data-tags (a JSON array) and data-category. State is one
+   * selected value per axis ("" = all). Chip clicks write ?tag=…&category=… back
+   * to the URL (replaceState), and a deep link such as /archive/?tag=inner-king
+   * pre-applies the filter and opens the project list.
+   */
+  (() => {
+    type Chip = HTMLButtonElement;
+    const root = document.querySelector<HTMLElement>("#archive");
+    const lang = root?.dataset.lang === "en" ? "en" : "ko";
+    const countLabel = (n: number) => (lang === "ko" ? `${n}개의 글` : `${n} ${n === 1 ? "entry" : "entries"}`);
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>(".archive-row"));
+    const counter = document.querySelector<HTMLElement>(".archive-count");
+    const empty = document.querySelector<HTMLElement>("#archive-empty");
+    const reset = document.querySelector<HTMLButtonElement>("#filter-reset");
+    const details = document.querySelector<HTMLDetailsElement>("#project-filter");
+    const activeBadge = document.querySelector<HTMLElement>(".summary-active");
+
+    const tagChips = Array.from(document.querySelectorAll<Chip>('[data-filter-axis="tag"] .chip'));
+    const categoryChips = Array.from(document.querySelectorAll<Chip>('[data-filter-axis="category"] .chip'));
+
+    const rowTags = new Map<HTMLElement, string[]>();
+    rows.forEach((row) => {
+      try {
+        const parsed = JSON.parse(row.dataset.tags || "[]");
+        rowTags.set(row, Array.isArray(parsed) ? parsed : []);
+      } catch {
+        rowTags.set(row, []);
+      }
+    });
+
+    let activeTag = "";
+    let activeCategory = "";
+
+    function apply(updateUrl = true) {
+      let visible = 0;
+      rows.forEach((row) => {
+        const tagOk = !activeTag || (rowTags.get(row) || []).includes(activeTag);
+        const catOk = !activeCategory || (row.dataset.category || "") === activeCategory;
+        const show = tagOk && catOk;
+        row.classList.toggle("is-hidden", !show);
+        if (show) visible++;
+      });
+      if (counter) counter.textContent = countLabel(visible);
+      if (empty) empty.hidden = visible !== 0;
+
+      const setPressed = (chip: Chip, key: "tag" | "category", active: string) => {
+        const matches = (chip.dataset[key] || "") === active;
+        chip.classList.toggle("active", matches);
+        chip.setAttribute("aria-pressed", matches ? "true" : "false");
+      };
+      tagChips.forEach((c) => setPressed(c, "tag", activeTag));
+      categoryChips.forEach((c) => setPressed(c, "category", activeCategory));
+
+      if (activeBadge) {
+        activeBadge.hidden = !activeTag;
+        activeBadge.textContent = activeTag;
+      }
+      if (reset) reset.hidden = !activeTag && !activeCategory;
+
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        if (activeTag) params.set("tag", activeTag);
+        if (activeCategory) params.set("category", activeCategory);
+        const qs = params.toString();
+        history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+      }
+    }
+
+    tagChips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        activeTag = chip.dataset.tag || "";
+        apply();
+      }),
+    );
+    categoryChips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        activeCategory = chip.dataset.category || "";
+        apply();
+      }),
+    );
+    reset?.addEventListener("click", () => {
+      activeTag = "";
+      activeCategory = "";
+      apply();
+    });
+
+    // Deep link: case-insensitive match against the chips' own values.
+    const params = new URLSearchParams(window.location.search);
+    const reqTag = (params.get("tag") || "").toLowerCase();
+    const reqCat = (params.get("category") || "").toLowerCase();
+    if (reqTag) {
+      const match = tagChips.find((c) => (c.dataset.tag || "").toLowerCase() === reqTag);
+      if (match) {
+        activeTag = match.dataset.tag || "";
+        if (details) details.open = true;
+      }
+    }
+    if (reqCat) {
+      const match = categoryChips.find((c) => (c.dataset.category || "").toLowerCase() === reqCat);
+      if (match) activeCategory = match.dataset.category || "";
+    }
+    // Apply once on load, without rewriting the URL we landed on.
+    apply(false);
+  })();
+</script>

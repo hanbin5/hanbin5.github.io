@@ -5,11 +5,25 @@ import rehypeKatex from "rehype-katex";
 
 import remarkObsidianCallouts from "./src/plugins/remark-obsidian-callouts.mjs";
 import remarkObsidianBreaks from "./src/plugins/remark-obsidian-breaks.mjs";
+import rehypeShiftHeadings from "./src/plugins/rehype-shift-headings.mjs";
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://hanbin5.github.io",
-  integrations: [sitemap()],
+  // The unfinished one-line essay is retired (see RETIRED_POST_IDS in
+  // src/lib/posts.ts); its old URL goes to the About page.
+  redirects: {
+    "/posts/index": "/about/",
+  },
+  integrations: [
+    sitemap({
+      // Adds <xhtml:link rel="alternate" hreflang> pairs for pages that exist
+      // in both languages (/ ↔ /en/, /posts/x/ ↔ /en/posts/x/).
+      i18n: { defaultLocale: "ko", locales: { ko: "ko-KR", en: "en-US" } },
+      // Redirect stubs are not pages worth indexing.
+      filter: (page) => !page.includes("/posts/index"),
+    }),
+  ],
   markdown: {
     // Plugin order matters:
     //   1. remarkObsidianCallouts — runs on the parsed AST and converts
@@ -24,8 +38,11 @@ export default defineConfig({
     //   3. remarkObsidianBreaks — converts single \n inside paragraphs
     //      to <br> so prose authored in Obsidian (which has "strict
     //      line breaks" off by default) renders the same way here.
+    //   4. rehypeShiftHeadings — keeps the post title as the only <h1>
+    //      (a note that opens with `# Title` has its headings moved down).
     remarkPlugins: [remarkObsidianCallouts, remarkMath, remarkObsidianBreaks],
     rehypePlugins: [
+      rehypeShiftHeadings,
       [
         rehypeKatex,
         {

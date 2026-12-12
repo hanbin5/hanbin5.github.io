@@ -1,6 +1,34 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { slug as githubSlug } from "github-slugger";
 import { CATEGORIES } from "./content/categories";
+
+/**
+ * Where posts live.
+ * --------------------------------------------------------------------
+ *   content/posts/      ← written by scripts/sync-from-vault.sh, which
+ *                         wipes and recreates the whole folder on every
+ *                         sync. Never author anything here by hand.
+ *   content/repo-only/  ← authored in this repo; sync never touches it.
+ *
+ * Both folders feed the same collection and the same /posts/<id>/
+ * namespace. The glob below is rooted at `content/` so that it can see
+ * both, which would normally put the folder name into the entry id
+ * ("posts/isaac-sim"). `idFromPath` drops that prefix and otherwise
+ * reproduces Astro's default id (github-slugger per path segment, a
+ * trailing `/index` removed, frontmatter `slug` wins), so existing post
+ * ids and URLs do not change. Keep file names unique across the two
+ * folders: Astro's glob loader reports duplicate ids.
+ */
+const idFromPath = ({ entry, data }: { entry: string; data: Record<string, unknown> }) => {
+  if (typeof data.slug === "string") return data.slug;
+  const withoutFolder = entry.replace(/^[^/]+\//, "").replace(/\.md$/, "");
+  return withoutFolder
+    .split("/")
+    .map((segment) => githubSlug(segment))
+    .join("/")
+    .replace(/\/index$/, "");
+};
 
 /**
  * Post schema.
@@ -13,9 +41,9 @@ import { CATEGORIES } from "./content/categories";
  *   - `category` is a closed enum of GENRE labels (one per post). What
  *     KIND of writing is this? Used as the 2nd-axis filter in /archive
  *     and as the small label on cards.
- *   - `tags[]` is open-ended PROJECT membership. tags[0] decides the
- *     home-page kanban column; remaining tags broaden archive filter
- *     matches. Tags get added/removed freely as projects evolve.
+ *   - `tags[]` is open-ended PROJECT membership. tags[0] is the primary
+ *     project; every tag is a project filter in /archive. Tags get
+ *     added/removed freely as projects evolve.
  *
  * Why category is closed but tags are open:
  *   - Genre is a small, stable space — fixing it prevents typo drift
@@ -43,7 +71,11 @@ import { CATEGORIES } from "./content/categories";
  *   for compatibility, not encouraged.
  */
 const post = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./content/posts" }),
+  loader: glob({
+    pattern: ["posts/**/*.md", "repo-only/**/*.md"],
+    base: "./content",
+    generateId: idFromPath,
+  }),
   schema: z.preprocess(
     (raw) => {
       // Frontmatter is parsed into a plain object by Astro's loader.

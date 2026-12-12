@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">Inner-king 파이프라인: 요리 영상에서 정책 학습·평가까지</title>
+  <desc id="pipeline-desc">다섯 단계입니다. 요리 영상(LiDAR 폰, 313초), 3D 주방 복원(공개된 SimFoundry 기반), 음식 시뮬레이션(직접 구현한 MPM 절단 솔버, 강조 표시), 데모 데이터(정해 둔 칼질을 시뮬레이션에서 기록), 정책 학습·평가(ACT, SmolVLA, Diffusion Policy).</desc>
+  <g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif" text-anchor="middle">
+    <g fill="#ffffff" stroke="#cfd8e6" stroke-width="1.5">
+      <rect x="10" y="22" width="164" height="196" rx="14"/>
+      <rect x="204" y="22" width="164" height="196" rx="14"/>
+      <rect x="398" y="22" width="164" height="196" rx="14" stroke="#2155A4" stroke-width="3"/>
+      <rect x="592" y="22" width="164" height="196" rx="14"/>
+      <rect x="786" y="22" width="164" height="196" rx="14"/>
+    </g>
+
+    <g fill="#6b7890" stroke="#6b7890" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M177 120H191" fill="none"/>
+      <polygon points="201,120 190,112 190,128" stroke-width="1"/>
+      <path d="M371 120H385" fill="none"/>
+      <polygon points="395,120 384,112 384,128" stroke-width="1"/>
+      <path d="M565 120H579" fill="none"/>
+      <polygon points="589,120 578,112 578,128" stroke-width="1"/>
+      <path d="M759 120H773" fill="none"/>
+      <polygon points="783,120 772,112 772,128" stroke-width="1"/>
+    </g>
+
+    <g fill="#10141c" font-size="24" font-weight="700">
+      <text x="92" y="66">요리</text>
+      <text x="92" y="94">영상</text>
+      <text x="286" y="66">3D 주방</text>
+      <text x="286" y="94">복원</text>
+      <text x="480" y="66">음식</text>
+      <text x="480" y="94">시뮬레이션</text>
+      <text x="674" y="66">데모</text>
+      <text x="674" y="94">데이터</text>
+      <text x="868" y="66">정책</text>
+      <text x="868" y="94">학습·평가</text>
+    </g>
+
+    <g stroke="#cfd8e6" stroke-width="1.5">
+      <path d="M34 108H150"/>
+      <path d="M228 108H344"/>
+      <path d="M422 108H538"/>
+      <path d="M616 108H732"/>
+      <path d="M810 108H926"/>
+    </g>
+
+    <g fill="#3a4456" font-size="17">
+      <text x="92" y="134">LiDAR 폰으로</text>
+      <text x="92" y="158">313초 촬영</text>
+      <text x="286" y="134">SimFoundry로</text>
+      <text x="286" y="158">자동 구성</text>
+      <text x="480" y="134">자체 MPM</text>
+      <text x="480" y="158">절단 솔버</text>
+      <text x="674" y="134">정해 둔 칼질</text>
+      <text x="674" y="158">시뮬레이션 기록</text>
+      <text x="868" y="134">ACT · SmolVLA</text>
+      <text x="868" y="158">Diffusion Policy</text>
+    </g>
+
+    <rect x="222" y="182" width="128" height="26" rx="13" fill="none" stroke="#3a4456" stroke-width="1.5"/>
+    <text x="286" y="200" fill="#3a4456" font-size="16" font-weight="700">공개 기반</text>
+    <rect x="416" y="182" width="128" height="26" rx="13" fill="#2155A4"/>
+    <text x="480" y="200" fill="#ffffff" font-size="16" font-weight="700">직접 구현</text>
+
+    <g text-anchor="start" fill="#3a4456" font-size="16">
+      <rect x="10" y="252" width="36" height="18" rx="9" fill="#2155A4"/>
+      <text x="56" y="266">직접 구현한 부분</text>
+      <rect x="258" y="252" width="36" height="18" rx="9" fill="none" stroke="#3a4456" stroke-width="1.5"/>
+      <text x="304" y="266">공개 기반 (NVIDIA 오픈소스 SimFoundry)</text>
+    </g>
+  </g>
+</svg>

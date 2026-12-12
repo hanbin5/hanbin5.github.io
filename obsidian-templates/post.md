@@ -3,7 +3,7 @@
 title: "{{title}}"
 date: {{date:YYYY-MM-DD}}
 
-# Recommended — shown on hero/cards/RSS.
+# Recommended — shown under the title, in the archive list and in RSS.
 dek: "부제 한 줄 — 없으면 비워둬도 됨"
 category: "Essay"          # 닫힌 enum: Essay | Note | Log | Review (default: Essay).
                            #   Essay  — 길게 끌고 가는 생각, 독자에게 보여주려는 글
@@ -14,7 +14,7 @@ category: "Essay"          # 닫힌 enum: Essay | Note | Log | Review (default: 
 readtime: ""               # "8분 분량" 같은 문자열. 비우면 카드에서 숨겨짐.
 
 # Project tags — the PRIMARY classification axis.
-#   첫 번째 태그가 "소속 프로젝트" (kanban 컬럼 결정).
+#   첫 번째 태그가 "소속 프로젝트" (대표 프로젝트).
 #   추가 태그는 archive의 project 필터에서 함께 매칭됨.
 #   kebab-case 소문자 권장. 예: slam-research, capstone-2026, kalman-study
 tags:

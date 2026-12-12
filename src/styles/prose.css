@@ -1,22 +1,23 @@
 /* =====================================================================
-   prose.css — Reading-view typography for individual posts
+   prose.css — reading typography for article bodies (<article class="prose">)
    ---------------------------------------------------------------------
-   Applied inside <article class="prose"> on post pages. Kept small and
-   opinionated: one serif measure, restrained spacing, no exotica.
+   Sans body (the system Korean / Latin UI font, so no web font is needed
+   for the text itself), serif headings, a generous line height for Korean,
+   and quiet figures, tables and callouts that stay readable on a 390px phone.
    ===================================================================== */
 
 .prose {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: 24px 0 96px;
-  font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.75;
+  padding: 28px 0 40px;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.85;
   color: var(--ink);
-  font-weight: 300;
+  /* Korean: break on spaces, not between syllables; a long Latin token may still wrap. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
-
-.prose > * + * { margin-top: 1.1em; }
+.prose > * + * { margin-top: 1.15em; }
+.prose > :first-child { margin-top: 0; }
 
 .prose h1,
 .prose h2,
@@ -24,78 +25,213 @@
 .prose h4 {
   font-family: var(--serif);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin-top: 2em;
-  margin-bottom: 0.6em;
-  /* When a TOC link jumps to a heading we don't want it to slide
-     under the (semi-fixed) topbar. The value matches the topbar's
-     visible height + a small gap. */
-  scroll-margin-top: 80px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 2.2em;
 }
+.prose h1 { font-size: 1.9em; }
+.prose h2 { font-size: 1.5em; margin-top: 2.6em; }
+.prose h2::before {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 3px;
+  margin-bottom: 0.6em;
+  background: var(--accent);
+}
+.prose h3 { font-size: 1.22em; margin-top: 2em; }
+.prose h4 { font-size: 1.05em; margin-top: 1.8em; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.7em; }
 
-/* The first child of the article shouldn't carry the 2em top margin —
-   the post header already sits above us with its own padding. */
-.prose > :first-child { margin-top: 0; }
-.prose h1 { font-size: 2.4em; }
-.prose h2 { font-size: 1.7em; border-bottom: 1px solid var(--line-soft); padding-bottom: 0.3em; }
-.prose h3 { font-size: 1.3em; }
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
 
-.prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.prose a:hover { color: var(--accent-bright); }
-
-/* Force a real bold for `**bold**` and <b>. The body weight is 300,
-   and the browser's UA stylesheet maps <strong> to `font-weight:
-   bolder` — relative-bolder against 300 computes to 400, not 700,
-   which makes inline emphasis visually indistinguishable from the
-   surrounding body. Explicit weight fixes that. */
 .prose strong, .prose b { font-weight: 700; }
 
+.prose ul { list-style: disc; padding-left: 1.4em; }
+.prose ol { list-style: decimal; padding-left: 1.5em; }
+.prose li::marker { color: var(--accent); }
+.prose li + li { margin-top: 0.4em; }
+.prose li > ul, .prose li > ol { margin-top: 0.4em; }
+
 .prose blockquote {
-  border-left: 3px solid var(--accent);
-  padding: 0.2em 0 0.2em 1.2em;
-  font-style: italic;
-  color: var(--muted);
+  padding: 0.1em 0 0.1em 1.1em;
+  border-left: 3px solid var(--line);
+  color: var(--ink-2);
 }
-
-.prose code {
-  font-family: var(--mono);
-  font-size: 0.88em;
-  background: var(--line-soft);
-  padding: 0.08em 0.35em;
-  border-radius: 3px;
-}
-
-.prose pre {
-  font-family: var(--mono);
-  font-size: 14px;
-  line-height: 1.55;
-  background: #f6f7fa;
-  border: 1px solid var(--line-soft);
-  border-radius: 4px;
-  padding: 16px 20px;
-  overflow-x: auto;
-}
-.prose pre code { background: none; padding: 0; font-size: inherit; }
 
 .prose hr {
-  border: none;
-  border-top: 1px solid var(--line-soft);
+  width: 36%;
   margin: 3em auto;
-  width: 40%;
+  border: none;
+  border-top: 1px solid var(--line);
 }
 
-.prose img {
+/* ---------- code ---------- */
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--ink);
+  /* long identifiers and paths wrap instead of widening the page on a phone */
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.prose pre {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-2) !important;
+  overflow-x: auto;
+}
+.prose pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+/* ---------- media and captions ---------- */
+.prose img,
+.prose video {
+  display: block;
   max-width: 100%;
   height: auto;
+  margin: 1.6em auto 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
+}
+.prose video { background: #000; }
+/* <picture> (a figure with a separate small-screen image) is just a wrapper around its img. */
+.prose picture { display: block; }
+
+/* An image or video followed by an italic line is a figure with a caption. */
+.prose p:has(> img:only-child),
+.prose picture,
+.prose video { margin-bottom: 0; }
+.prose :is(p:has(> img:only-child), picture, video) + p:has(> em:only-child) {
+  margin-top: 0.7em;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.prose :is(p:has(> img:only-child), picture, video) + p:has(> em:only-child) em { font-style: normal; }
+.prose :is(p:has(> img:only-child), picture, video) + p:has(> em:only-child) code { font-size: 0.95em; }
+
+/* The same caption written on the line right under the image, with no blank line between:
+   Markdown keeps both in one paragraph (<img><br><em>), so style that shape alike. */
+.prose p:has(> img:first-child + br + em:last-child) > br { display: none; }
+.prose p:has(> img:first-child + br + em:last-child) > em {
   display: block;
-  margin: 1.6em auto;
+  margin-top: 0.7em;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-style: normal;
+  line-height: 1.65;
+  color: var(--muted);
+  word-break: keep-all;
+}
+.prose p:has(> img:first-child + br + em:last-child) > em code { font-size: 0.95em; }
+
+/* A YouTube link that becomes the player when clicked (script in PostLayout). Until then the
+   page only holds a poster image; nothing is requested from YouTube. */
+.prose .video-facade {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin: 1.6em auto 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
+}
+.prose .video-facade img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+}
+.prose .video-facade iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.prose .video-facade-play {
+  position: absolute;
+  inset: 0;
+  width: 68px;
+  height: 68px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgb(var(--ink-rgb) / 0.82);
+  transition: background 0.15s var(--ease), transform 0.15s var(--ease);
+}
+.prose .video-facade-play::after {
+  content: "";
+  position: absolute;
+  left: 27px;
+  top: 21px;
+  border-left: 22px solid #fff;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+}
+.prose a.video-facade:hover .video-facade-play,
+.prose a.video-facade:focus-visible .video-facade-play { background: var(--accent); transform: scale(1.06); }
+.prose .video-facade-label {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: rgb(var(--ink-rgb) / 0.82);
+  font: 600 12.5px/1.6 var(--sans);
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prose .video-facade-play { transition: none; }
+  .prose a.video-facade:hover .video-facade-play,
+  .prose a.video-facade:focus-visible .video-facade-play { transform: none; }
 }
 
-.prose ul, .prose ol { padding-left: 1.4em; }
-.prose li + li { margin-top: 0.4em; }
+/* ---------- tables: scroll inside the column instead of stretching the page ---------- */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.prose th,
+.prose td {
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.prose th {
+  position: sticky;
+  top: 0;
+  background: var(--fill);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ink);
+}
+.prose td { min-width: 5.5em; }
+.prose tbody tr:last-child td { border-bottom: 0; }
+.prose td code, .prose th code { font-size: 0.92em; }
 
-/* KaTeX — keep display math from running wider than the column */
+/* KaTeX: keep display math from running wider than the column */
 .prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -103,129 +239,63 @@
 }
 
 /* =====================================================================
-   Obsidian callouts
-   ---------------------------------------------------------------------
-   Markdown source `> [!type] Title` is rewritten by the remark plugin
-   into a div tree:
-
-     <div class="callout callout-<type>" data-callout="<type>">
-       <div class="callout-title">Title</div>
-       <div class="callout-body"> ...nested mdast → HTML... </div>
-     </div>
-
-   Each callout type pulls a colour through CSS custom properties so
-   adding a new variant is one rule, not three. The default (`note`) is
-   the brand blue used elsewhere on the site; everything else is named
-   after Obsidian's defaults so authoring in the vault stays muscle-
-   memory.
+   Obsidian callouts: `> [!type] Title` becomes
+     <div class="callout callout-<type>"><div class="callout-title">…</div>
+     <div class="callout-body">…</div></div>
+   Each type only sets a colour; add a type by adding one rule.
    ===================================================================== */
 .prose .callout {
-  --callout-color: var(--accent);
-  --callout-bg: #eef3fb;
-  --callout-icon: "✎";
-
-  background: var(--callout-bg);
+  --callout-color: var(--accent-hover);
+  --callout-bg: var(--accent-soft);
+  margin: 1.5em 0;
+  padding: 16px 20px 18px;
+  border: 1px solid color-mix(in srgb, var(--callout-color) 22%, var(--paper));
   border-left: 4px solid var(--callout-color);
-  border-radius: 6px;
-  padding: 14px 18px 16px;
-  margin: 1.4em 0;
-  font-family: var(--serif);
-  font-style: normal;
+  border-radius: 10px;
+  background: var(--callout-bg);
+  font-size: 0.94em;
+  line-height: 1.75;
   color: var(--ink);
 }
-
 .prose .callout-title {
+  margin: 0 0 0.45em;
   font-family: var(--sans);
-  font-weight: 600;
-  font-size: 0.95em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--callout-color);
-  letter-spacing: -0.005em;
-  margin: 0 0 0.5em;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
-.prose .callout-title::before {
-  content: var(--callout-icon);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.1em;
-  height: 1.1em;
-  font-size: 0.95em;
-  line-height: 1;
-}
-
 .prose .callout-body { margin: 0; }
-.prose .callout-body > *:first-child { margin-top: 0; }
-.prose .callout-body > *:last-child { margin-bottom: 0; }
-.prose .callout-body > * + * { margin-top: 0.9em; }
+.prose .callout-body > :first-child { margin-top: 0; }
+.prose .callout-body > * + * { margin-top: 0.8em; }
 
-/* Per-type colour and icon. Add new types here. */
-.prose .callout-note     { --callout-color: var(--accent);        --callout-bg: #eef3fb; --callout-icon: "✎"; }
-.prose .callout-info     { --callout-color: #2e7fe3;              --callout-bg: #e8f1fc; --callout-icon: "ⓘ"; }
+.prose .callout-tldr,
+.prose .callout-abstract,
+.prose .callout-summary { --callout-color: var(--accent-hover); --callout-bg: var(--paper-2); border-left-color: var(--accent); }
 .prose .callout-tip,
-.prose .callout-hint     { --callout-color: #00aab2;              --callout-bg: #e6f8f9; --callout-icon: "✦"; }
+.prose .callout-hint,
 .prose .callout-success,
 .prose .callout-check,
-.prose .callout-done     { --callout-color: #1e9d61;              --callout-bg: #e8f6ee; --callout-icon: "✓"; }
+.prose .callout-done { --callout-color: #2c6a4d; --callout-bg: #edf4ef; }
 .prose .callout-question,
 .prose .callout-help,
-.prose .callout-faq      { --callout-color: #c98a00;              --callout-bg: #fbf2dd; --callout-icon: "?"; }
+.prose .callout-faq,
 .prose .callout-warning,
 .prose .callout-caution,
-.prose .callout-attention{ --callout-color: #c98a00;              --callout-bg: #fbf2dd; --callout-icon: "⚠"; }
+.prose .callout-attention { --callout-color: #7f5400; --callout-bg: #f8f0dd; }
 .prose .callout-failure,
 .prose .callout-fail,
 .prose .callout-missing,
 .prose .callout-danger,
 .prose .callout-error,
-.prose .callout-bug      { --callout-color: var(--danger);        --callout-bg: #fdecee; --callout-icon: "✕"; }
-.prose .callout-example  { --callout-color: #7a3fbe;              --callout-bg: #f1eafa; --callout-icon: "❋"; }
+.prose .callout-bug { --callout-color: var(--danger); --callout-bg: #f8e9e6; }
+.prose .callout-example { --callout-color: #6b3f9e; --callout-bg: #f2ecf8; }
 .prose .callout-quote,
-.prose .callout-cite     { --callout-color: var(--cau-gray);      --callout-bg: #f1f1f3; --callout-icon: "❝"; }
-.prose .callout-abstract,
-.prose .callout-summary,
-.prose .callout-tldr     { --callout-color: #00798c;              --callout-bg: #e3f1f4; --callout-icon: "≡"; }
-.prose .callout-todo     { --callout-color: #2e7fe3;              --callout-bg: #e8f1fc; --callout-icon: "☐"; }
+.prose .callout-cite { --callout-color: var(--ink-2); --callout-bg: var(--fill); }
 
-/* Post header (above the body). Both top and bottom borders are
-   constrained to 68ch so they match the text column exactly.
-   The brand itself now lives in the TopBar, so no extra block is needed. */
-.post-header {
-  max-width: 68ch;
-  margin: 0 auto;
-  padding: 56px 0 20px;
-  /* No top border: the topbar's own (softened) bottom border already
-     marks the boundary between site chrome and article. Stacking two
-     rules in the same place created a visually heavy "thick black bar"
-     near the top of every post. The bottom border stays — it's the
-     magazine-style underscore that frames the title block. */
-  border-bottom: 1px solid var(--line);
-}
-.post-header .meta {
-  font-family: var(--mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin-bottom: 14px;
-  display: flex; gap: 16px;
-}
-.post-header .meta .cat { color: var(--accent-bright); font-weight: 500; }
-.post-header h1 {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: clamp(36px, 5vw, 56px);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  margin-bottom: 18px;
-}
-.post-header .dek {
-  font-family: var(--serif);
-  font-size: 20px;
-  font-weight: 300;
-  color: var(--muted);
-  line-height: 1.5;
-  max-width: 58ch;
+@media (max-width: 560px) {
+  .prose { font-size: 17.5px; line-height: 1.8; }
+  .prose table { font-size: 13px; }
+  .prose th, .prose td { padding: 8px 10px; }
 }

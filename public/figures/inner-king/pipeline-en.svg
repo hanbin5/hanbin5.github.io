@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="pipeline-title pipeline-desc">
+  <title id="pipeline-title">Inner-king pipeline: from a cooking video to policy training and evaluation</title>
+  <desc id="pipeline-desc">Five steps. A cooking video (LiDAR phone, 313 s); a 3D kitchen rebuild (built on the open-source SimFoundry); food simulation (our own MPM cutting solver, highlighted); demonstration data (scripted cuts recorded in simulation); policy training and evaluation (ACT, SmolVLA, Diffusion Policy).</desc>
+  <g font-family="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif" text-anchor="middle">
+    <g fill="#ffffff" stroke="#cfd8e6" stroke-width="1.5">
+      <rect x="10" y="22" width="164" height="196" rx="14"/>
+      <rect x="204" y="22" width="164" height="196" rx="14"/>
+      <rect x="398" y="22" width="164" height="196" rx="14" stroke="#2155A4" stroke-width="3"/>
+      <rect x="592" y="22" width="164" height="196" rx="14"/>
+      <rect x="786" y="22" width="164" height="196" rx="14"/>
+    </g>
+
+    <g fill="#6b7890" stroke="#6b7890" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M177 120H191" fill="none"/>
+      <polygon points="201,120 190,112 190,128" stroke-width="1"/>
+      <path d="M371 120H385" fill="none"/>
+      <polygon points="395,120 384,112 384,128" stroke-width="1"/>
+      <path d="M565 120H579" fill="none"/>
+      <polygon points="589,120 578,112 578,128" stroke-width="1"/>
+      <path d="M759 120H773" fill="none"/>
+      <polygon points="783,120 772,112 772,128" stroke-width="1"/>
+    </g>
+
+    <g fill="#10141c" font-size="24" font-weight="700">
+      <text x="92" y="66">Cooking</text>
+      <text x="92" y="94">video</text>
+      <text x="286" y="66">3D kitchen</text>
+      <text x="286" y="94">rebuild</text>
+      <text x="480" y="66">Food</text>
+      <text x="480" y="94">simulation</text>
+      <text x="674" y="66">Demo</text>
+      <text x="674" y="94">data</text>
+      <text x="868" y="66">Train and</text>
+      <text x="868" y="94">evaluate</text>
+    </g>
+
+    <g stroke="#cfd8e6" stroke-width="1.5">
+      <path d="M34 108H150"/>
+      <path d="M228 108H344"/>
+      <path d="M422 108H538"/>
+      <path d="M616 108H732"/>
+      <path d="M810 108H926"/>
+    </g>
+
+    <g fill="#3a4456" font-size="17">
+      <text x="92" y="134">Filmed with a</text>
+      <text x="92" y="158">LiDAR phone</text>
+      <text x="92" y="182">(313 s)</text>
+      <text x="286" y="134">Built with</text>
+      <text x="286" y="158">SimFoundry</text>
+      <text x="480" y="134">Own MPM</text>
+      <text x="480" y="158">cutting solver</text>
+      <text x="674" y="134">Scripted cuts,</text>
+      <text x="674" y="158">recorded in</text>
+      <text x="674" y="182">simulation</text>
+      <text x="868" y="134">ACT, SmolVLA,</text>
+      <text x="868" y="158">Diffusion Policy</text>
+    </g>
+
+    <rect x="222" y="182" width="128" height="26" rx="13" fill="none" stroke="#3a4456" stroke-width="1.5"/>
+    <text x="286" y="200" fill="#3a4456" font-size="16" font-weight="700">upstream base</text>
+    <rect x="416" y="182" width="128" height="26" rx="13" fill="#2155A4"/>
+    <text x="480" y="200" fill="#ffffff" font-size="16" font-weight="700">our work</text>
+
+    <g text-anchor="start" fill="#3a4456" font-size="16">
+      <rect x="10" y="252" width="36" height="18" rx="9" fill="#2155A4"/>
+      <text x="56" y="266">Our contribution</text>
+      <rect x="258" y="252" width="36" height="18" rx="9" fill="none" stroke="#3a4456" stroke-width="1.5"/>
+      <text x="304" y="266">Upstream open-source base (NVIDIA SimFoundry)</text>
+    </g>
+  </g>
+</svg>

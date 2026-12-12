@@ -1,0 +1,12 @@
+---
+import JournalLayout from "../../layouts/JournalLayout.astro";
+import ArchiveList from "../../components/ArchiveList.astro";
+import { ui } from "../../i18n";
+---
+<JournalLayout
+  title="Archive — Hanbin Oh"
+  description={ui.en.archiveDescription}
+  lang="en"
+>
+  <ArchiveList lang="en" />
+</JournalLayout>

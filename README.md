@@ -1,7 +1,8 @@
-# hanbin5.github.io — HANBIN · A Journal
+# hanbin5.github.io — Hanbin Oh
 
-Personal CV-oriented journal, built with **Astro** and deployed to GitHub Pages.
-Obsidian vault → repo via tag-based publishing.
+Research portfolio and notes in Korean and English, built with **Astro** and
+deployed to GitHub Pages. Posts come from an Obsidian vault (tag-based
+publishing) or are written directly in this repository.
 
 ---
 
@@ -12,20 +13,36 @@ hanbin5.github.io/
 ├── content/
 │   ├── posts/          ← synced from Obsidian (publish: true)
 │   └── repo-only/      ← authored here, never touched by sync
+│       └── en/         ← English translations of the repo-only posts
+├── public/
+│   ├── attachments/    ← selectively synced from Obsidian
+│   ├── figures/        ← repository-owned figures, one folder per project, and the
+│   │                      home-page portrait (`figures/profile/`); never touched by sync
+│   ├── og/             ← social share card (1200×630 PNG; many scrapers skip SVG)
+│   └── favicon.svg
 ├── obsidian-templates/
 │   ├── post.md         ← frontmatter template for new posts
 │   └── README.md       ← authoring guide (publish model, tags, KaTeX)
 ├── src/
-│   ├── content/config.ts       Zod schema
+│   ├── content.config.ts       Zod schema + posts/repo-only loader
+│   ├── i18n/
+│   │   ├── index.ts            languages, localePath(), small UI strings
+│   │   └── about.ts            CV / home copy in Korean and English
 │   ├── layouts/                JournalLayout, PostLayout, BaseHead
-│   ├── components/             Masthead, HeroStory, Footer, TopBar, …
-│   ├── pages/                  index (kanban), archive, about, posts/[...slug]
-│   ├── lib/posts.ts            shared query helpers
+│   ├── components/             AboutSection (home / CV), EntryMedia, ArchiveList,
+│   │                           TopBar, Footer, TableOfContents, Calendar*
+│   ├── pages/                  / about archive calendar posts/[...slug] rss.xml
+│   │   └── en/                 the same pages under /en/
+│   ├── lib/                    posts.ts (language-aware queries, retired posts), feed.ts
+│   ├── plugins/                remark / rehype plugins (Obsidian callouts, math, headings)
 │   └── styles/
-│       ├── tokens.css          CAU palette + semantic tokens
-│       ├── newsprint.css       magazine/newspaper layout + kanban
-│       └── prose.css           post reading view
-├── scripts/sync-from-vault.sh  Vault → content/posts (tag-based)
+│       ├── tokens.css          CAU blue + semantic tokens
+│       ├── base.css            reset, focus ring, anchor offset
+│       └── prose.css           article reading view
+├── scripts/
+│   ├── sync-from-vault.sh      Vault → content/posts (tag-based)
+│   ├── normalize-content.mjs   pre-build math / image-URL pass
+│   └── check-site.mjs          `npm run check`: audit of the built `dist/`
 ├── .github/workflows/deploy.yml
 └── astro.config.mjs
 ```
@@ -34,32 +51,128 @@ hanbin5.github.io/
 
 ## Home page layout
 
-```
-┌──────────────────────────────────────────────────────────┐
-│  HANBIN (topbar with Archive · About · Contact)           │
-│                                                           │
-│  ┌──────────── Hero ────────────┐                         │
-│  │  Latest post as cover story  │                         │
-│  └──────────────────────────────┘                         │
-│                                                           │
-│  § 01  Projects Board  (kanban — primary view)           │
-│    ┌──────────┐ ┌──────────┐ ┌──────────┐                │
-│    │ project1 │ │ project2 │ │ project3 │  ← columns     │
-│    │  card    │ │  card    │ │  card    │                │
-│    │  card    │ │  card    │ │          │  ← chrono ↓    │
-│    │  +3 more │ │          │ │          │                │
-│    └──────────┘ └──────────┘ └──────────┘                │
-│                                                           │
-│  § 02  The Archive  (timeline preview)                   │
-│    № 009 · 2026.04.24 · 도구가 나의...                     │
-│    № 008 · 2026.04.18 · 작은 스프레드시트...               │
-│    ... [전체 보기 →]                                      │
-└──────────────────────────────────────────────────────────┘
-```
+`/` and `/en/` (and `/about/`, `/en/about/`) render `AboutSection.astro`; all
+text comes from `src/i18n/about.ts`. Top to bottom:
 
-Two orthogonal views of the same corpus — project (kanban) × time
-(timeline). The archive page offers a project-filter too, so
-`/archive?tag=slam-research` deep-links filtered views.
+1. **Intro**: a small portrait, the name, a one-sentence bio, a few facts
+   (affiliation, interests, links) and a mosaic of thumbnails from `showcase`
+   (hidden on small screens).
+2. **Publications**: the PhD-WM preprint card (title, authors with the
+   highlighted author, "Preprint 2026" badge, TL;DR, teaser figure, links).
+3. **Research experience**, then **Projects**: one media-led row per entry.
+   Projects are ordered most recent first.
+4. **Education**, **Self-directed coursework**, **Skills**.
+5. **Contact**: a closing panel with the ways to reach me; the full calendar
+   stays on `/calendar/`.
+
+A numbered section index follows the page on screens wider than 1000px.
+
+### Editing the CV
+
+All of it is in `src/i18n/about.ts` (one `ko` and one `en` object; keep the two
+in step).
+
+| Field | What it does |
+|---|---|
+| `lede`, `meta` | the one-sentence bio and the small facts list under it |
+| `publication` | the exported `publication` object holds the Preprint's title, authors, links and teaser figure; the `publication` inside each language holds its TL;DR, caption and hover details |
+| `research`, `projects`, … | entries: `title`, `meta`, `summary`, `details` (hover / focus bullets), `media`, and `slug` for the "read more" link to the full post |
+| `showcase` | slugs of the entries whose thumbnails form the intro mosaic |
+| `contact` | the closing panel; a leading `/` in an `href` is localized |
+| `readMore`, `detailsLabel`, `sectionsLabel`, `showcaseLabel`, `playVideo` | visible hint and accessible names for the controls above |
+
+The archive (`/archive/`, `/en/archive/`) lists every post and filters by
+category and project (a post's tags). Both filters deep-link:
+`/archive/?tag=inner-king&category=Log`.
+
+---
+
+## Languages (KO / EN)
+
+The site exists in Korean and English. It is static (GitHub Pages), so each
+language is a separate set of pages and the browser picks between them.
+
+| | Korean (default) | English |
+|---|---|---|
+| Home / CV | `/` | `/en/` |
+| About | `/about/` | `/en/about/` |
+| Archive | `/archive/` | `/en/archive/` |
+| Calendar | `/calendar/` | `/en/calendar/` |
+| Post | `/posts/<slug>/` | `/en/posts/<slug>/` |
+| RSS | `/rss.xml` | `/en/rss.xml` |
+
+Every existing URL keeps working and stays Korean. Pages that exist in both
+languages declare each other with `<link rel="alternate" hreflang>` (plus
+`x-default` → Korean) and the sitemap lists the pairs.
+
+**Choosing the language.** A script in `<head>` (`src/layouts/BaseHead.astro`)
+runs before the page is painted:
+
+1. A choice made with the **KO / EN toggle** in the top bar is stored in
+   `localStorage` (`hanbin-lang`) and always wins.
+2. Otherwise the first entry of `navigator.languages` that is Korean (`ko…`)
+   or English (`en…`) decides: Korean if it is Korean, English in every other
+   case (including when no preference matches).
+3. If that language differs from the page's and a translation of the page
+   exists, the script calls `location.replace()` to it, keeping query string
+   and hash. The page is hidden until the navigation happens, so the wrong
+   language never flashes. Pages without a translation (see below) are left
+   alone, and crawlers are not redirected.
+
+So an English link such as `/en/` opens in Korean for a Korean browser until
+the visitor toggles to EN once.
+
+**Where the text lives**
+
+- CV / home page copy, headings and the Publications entry:
+  `src/i18n/about.ts` (one `ko` and one `en` object; keep entries in step).
+- Small UI strings (skip link, empty archive message, …): `ui` in
+  `src/i18n/index.ts`. Top-bar and footer labels are English in both languages
+  by design.
+- Posts: the Korean file is `content/repo-only/<slug>.md`; its English
+  translation is `content/repo-only/en/<slug>.md` (id `en/<slug>`, served at
+  `/en/posts/<slug>/`). Tags and `category` stay identical so archive filters
+  match; an English post carries the same № as its Korean original.
+- Posts synced from the vault (`content/posts/`, e.g. `isaac-sim`,
+  `markov-decision-process`) stay in the language they were written in and
+  have no English page. The English archive still lists them, marked "Korean
+  original", and links to the Korean page; their KO / EN toggle goes to the
+  other language's archive.
+
+`npm run sync` only rewrites `content/posts/` and `public/attachments/`, so
+translations in `content/repo-only/en/` are never touched. To add a language
+version of a new repo-only post, add the file under `en/` and (for a CV entry)
+the matching `slug` in `src/i18n/about.ts`. There is no Astro `i18n` config:
+the routing is plain folders plus the helpers in `src/i18n/index.ts`.
+
+### Hover details and media on CV entries
+
+On the home page, the Publications entry and every entry in Research / Projects
+show their real media as a thumbnail right away, and open their `details` list
+(2–3 short bullets) on hover or keyboard focus; the title, summary and links
+never depend on hovering. The Publications entry opens the teaser figure plus
+`publication.details`. For Research / Projects the "read more" link stays
+visible. All of it lives in `src/i18n/about.ts` (per language). `media.kind` is
+one of:
+
+- `images`: one or more stills (WebP in `public/figures/<slug>/`).
+- `video`: a muted looping MP4 with a `poster`. It is `preload="none"`, is
+  requested only on the first hover/focus, and pauses and rewinds on leave.
+- `youtube`: shows a local poster image. The privacy-enhanced YouTube iframe
+  (`youtube-nocookie.com`, muted) is created only when the entry is hovered or
+  focused, and a click on the poster opens an interactive player with sound and
+  controls; nothing from YouTube loads with the page.
+
+Only real visuals from the project's sources are used; an entry without one
+simply has no `media` and shows the details alone. With `prefers-reduced-motion`
+nothing autoplays (posters only), on devices without hover the clips show native
+controls and the entries show their details expanded, and changing either
+setting while the page is open stops anything that is playing.
+
+Keep clips short and small (the hover loops are 720p-or-less H.264, a few
+hundred KB). Adding a *new* `content/` folder or changing
+`src/content.config.ts` needs a dev-server restart; if an edit to an existing
+post does not show up, restart `npm run dev` as well.
 
 ---
 
@@ -86,7 +199,7 @@ frontmatter fields, tag/project convention, image handling, KaTeX gotchas.
 
 ### Path B — Directly in this repo
 
-Create `content/posts/YYYY-MM-DD-slug.md`:
+Create `content/repo-only/slug.md`:
 
 ```md
 ---
@@ -102,6 +215,52 @@ publish: true            # `draft: true`만 발행을 막음. draft 줄이 없�
 
 본문. **마크다운**과 $LaTeX$ 수식 전부 지원.
 ```
+
+Repo-only posts are read by the same collection and published at
+`/posts/<slug>/`; they are not generated from the vault. The `npm run sync`
+command deletes and recreates `content/posts/` and `public/attachments/`,
+but leaves `content/repo-only/` and `public/figures/` untouched. Put articles
+authored in this repository and their figures in those preserved locations.
+To add an English version, create `content/repo-only/en/<slug>.md` with the
+same frontmatter (translated `title`/`dek`, `readtime: "6 min read"`); see
+[Languages](#languages-ko--en).
+
+### Figures and captions
+
+Write a caption as an italic line right under the image; a blank line between
+the two works as well. Both render as a muted caption. A diagram that becomes
+unreadable when scaled down to a phone can ship a second, narrow layout with
+`<picture>`; the `<source>` size keeps the page from jumping while it loads
+(`inner-king.md` does this for its pipeline figure):
+
+```html
+<picture>
+<source media="(max-width: 799px)" srcset="/figures/<slug>/diagram-mobile.svg" width="360" height="584">
+<img src="/figures/<slug>/diagram.svg" alt="Describe the figure" width="960" height="300" decoding="async">
+</picture>
+
+*Figure 1. The caption.*
+```
+
+### Video in an article
+
+Do not paste a YouTube `<iframe>` into a post: it would pull in Google scripts
+with the page. Use a poster link instead. `PostLayout` turns it into the player
+(`youtube-nocookie.com`, with sound and controls) when it is clicked, and
+nothing is requested from YouTube before that:
+
+```html
+<a class="video-facade" href="https://www.youtube.com/watch?v=VIDEO_ID" data-youtube="VIDEO_ID" data-title="Demo video"><img src="/figures/<slug>/demo-thumb.webp" alt="Describe the frame" width="960" height="540" loading="lazy" decoding="async"><span class="video-facade-play" aria-hidden="true"></span><span class="video-facade-label">Watch on YouTube</span></a>
+```
+
+### Retiring a synced note
+
+`npm run sync` recreates `content/posts/`, so a vault note that should not be
+public cannot simply be deleted there. Add its id to `RETIRED_POST_IDS` in
+`src/lib/posts.ts`: the note then disappears from every page, listing, the RSS
+feeds and the sitemap. If its old URL should keep working, add a redirect under
+`redirects` in `astro.config.mjs` (the unfinished one-line essay,
+`/posts/index`, goes to `/about/`).
 
 ### Publish model
 
@@ -121,17 +280,16 @@ notes, research, drafts) is independent of what's public.
 
 ### Project model (tags)
 
-Project = first tag. Example:
+A post's tags are its projects: the first tag is the primary project, and every
+tag is a project filter in the archive (most-used first). Example:
 
 ```yaml
-tags: [slam-research]                  # kanban column: slam-research
-tags: [slam-research, kalman-study]    # column: slam-research, archive filters match both
-tags: []                               # column: (unclassified)
+tags: [slam-research]                  # filter: slam-research
+tags: [slam-research, kalman-study]    # filters: slam-research and kalman-study
+tags: []                               # no project filter; still listed under "All"
 ```
 
-Kanban caps each column at **5 cards** — overflow becomes
-`+N more in this project →` linking to `/archive?tag=slam-research` with
-the filter pre-activated.
+`/archive/?tag=slam-research` opens the archive with that project preselected.
 
 ### Category model (genre)
 
@@ -158,8 +316,24 @@ prevents typo drift and lets the archive filter list exactly what exists.
 npm install
 npm run dev         # http://localhost:4321
 npm run build       # produces dist/
+npm run check       # audits dist/ (run after a build)
 npm run preview     # serve dist/ locally
 ```
+
+`npm run check` (`scripts/check-site.mjs`, no dependencies) reads the built
+`dist/` and exits non-zero on a problem. It covers: internal links, images and
+`#anchors`; `<html lang>`, one `<h1>` per page and no skipped heading levels;
+image alt text; canonical / `hreflang` / raster `og:image`; figures in an article
+using a caption shape `prose.css` styles (and `<picture>` sources that carry
+`width` and `height`); the localized header
+and footer links on every language; that each CV "read more" and thumbnail link
+lands on a built post in the same language; archive and RSS parity between KO
+and EN; the retired-post redirect; no third-party host other than Google Fonts,
+no autoplay and no stray iframe; and public-copy patterns that must not ship
+(local paths, assistant or co-author boilerplate, placeholders, and any private
+names passed at run time, e.g. `CHECK_PRIVATE_TERMS="name-one|name-two" npm run check`;
+keep private names out of the repo itself). The deploy workflow does not run it,
+so run it before pushing.
 
 ## Deployment
 
@@ -182,31 +356,21 @@ syntax is largely compatible:
 
 ## Colors
 
-Design tokens in `src/styles/tokens.css` follow the official **CAU**
-palette:
+The theme colour is deliberately **CAU blue** (`--cau-blue: #2155A4`, Pantone
+2945 C). `src/styles/tokens.css` maps it, with cool neutrals, to the semantic
+roles that components use instead of raw colours; change `--cau-blue` to
+rebrand.
 
-| Token              | Hex       | Pantone  |
-|--------------------|-----------|----------|
-| `--cau-blue`       | `#2155A4` | 2945 C   |
-| `--cau-red`        | `#EF3340` | 032  C   |
-| `--cau-gray`       | `#666666` | Cool 8   |
-| `--cau-light-gray` | `#E6E6E6` | 427  C   |
-| `--cau-silver`     | `#8A8D8F` | 877  C   |
-| `--cau-gold`       | `#B08D57` | 873  C   |
+| Role | Token | Value |
+|------|-------|-------|
+| Links, badges, markers, focus accents | `--accent` (= `--cau-blue`) | `#2155A4` |
+| Hover / dark accent | `--accent-hover` | `#163f80` |
+| Tinted surface | `--accent-soft` | `#e1e9f5` |
+| Accent on a dark surface | `--accent-tint` | `#9dbcec` |
+| Page / raised surface | `--paper` / `--paper-2` | `#f5f7fa` / `#ffffff` |
+| Text | `--ink` / `--ink-2` / `--muted` | `#10141c` / `#39424f` / `#586273` |
+| Error callouts | `--danger` | `#b3202c` |
 
-`--accent` (primary link / footer / section numbers) = `--cau-blue`.
-
----
-
-## Scaling roadmap
-
-As the site grows, enable these in order:
-
-- **Tier 1 (now)** — kanban card cap + archive deep-link filter.
-  Already implemented.
-- **Tier 2 (10+ projects)** — activate `ACTIVITY_WINDOW_DAYS` in
-  `src/pages/index.astro` to fold dormant projects into an accordion;
-  add `pinned: true` frontmatter override.
-- **Tier 3 (20+ projects)** — generate `/projects/[tag]` per-project
-  pages; switch kanban to horizontal scroll with snap points.
+Every text and background pair used for small text is at least 4.5:1
+(WCAG 2.x AA); keep it that way when changing a token.
 

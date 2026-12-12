@@ -2,8 +2,9 @@
 /**
  * normalize-content.mjs
  * ---------------------------------------------------------------------
- * Pre-build pass over content/posts/*.md that reflows Obsidian-style
- * `$$ ... $$` math so it parses cleanly with remark-math.
+ * Pre-build pass over content/posts/*.md and content/repo-only/*.md that
+ * reflows Obsidian-style `$$ ... $$` math so it parses cleanly with
+ * remark-math.
  *
  * Why a separate script instead of an Astro/remark plugin?
  *   - remark-math runs on the AST, but the bug we're fixing happens at
@@ -27,7 +28,8 @@ import { fixObsidianMath } from "../src/plugins/remark-obsidian-math.mjs";
 import { fixImageUrls } from "../src/plugins/normalize-image-urls.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const POSTS_DIR = join(ROOT, "content", "posts");
+// Both folders feed the post collection (see src/content.config.ts).
+const CONTENT_DIRS = ["posts", "repo-only"].map((d) => join(ROOT, "content", d));
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -43,17 +45,27 @@ async function walk(dir) {
   return files;
 }
 
-async function main() {
+// A content root may legitimately be absent (repo-only/ only exists once
+// something is authored there). Only ENOENT is tolerated; permission or
+// I/O errors from stat/readdir must surface instead of looking like "no posts".
+async function collect(dir) {
   let s;
   try {
-    s = await stat(POSTS_DIR);
-  } catch {
-    console.log(`[normalize-content] no posts dir at ${POSTS_DIR}, skipping.`);
+    s = await stat(dir);
+  } catch (err) {
+    if (err.code === "ENOENT") return [];
+    throw err;
+  }
+  return s.isDirectory() ? walk(dir) : [];
+}
+
+async function main() {
+  const files = (await Promise.all(CONTENT_DIRS.map(collect))).flat();
+  if (files.length === 0) {
+    console.log("[normalize-content] no posts found, skipping.");
     return;
   }
-  if (!s.isDirectory()) return;
 
-  const files = await walk(POSTS_DIR);
   let touched = 0;
   for (const file of files) {
     const before = await readFile(file, "utf8");

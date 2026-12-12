@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+  <title id="t">DeLFS on the 128-core server, SSD, paper-condition fio random write: original 6.6.8 vs the team's final build</title>
+  <desc id="d">Write throughput rises from 4,682 MiB/s (median of 2 runs) on the original to 6,555 MiB/s (1 run) on the team's final build, 1.40×. Durable throughput including the final sync rises from 3,536 to 5,272 MiB/s, 1.49×.</desc>
+  <rect width="720" height="400" fill="#fff"/>
+  <text x="24" y="26" font-size="15" font-weight="700" fill="#111114">fio 4 KiB buffered random write, 128 jobs × 2,200 MiB (paper condition)</text>
+  <text x="24" y="46" font-size="12" fill="#666">128-core server (EPYC 7713 × 2), Samsung 990 PRO 4 TB, NVMe format → mkfs → mount every run, CALCLOCK off</text>
+
+  <g stroke="#e6e6e6" stroke-width="1">
+    <line x1="64" y1="300" x2="696" y2="300" stroke="#111114"/>
+    <line x1="64" y1="234.3" x2="696" y2="234.3"/>
+    <line x1="64" y1="168.6" x2="696" y2="168.6"/>
+    <line x1="64" y1="102.9" x2="696" y2="102.9"/>
+  </g>
+  <g font-size="11" fill="#666" text-anchor="end">
+    <text x="56" y="304">0</text>
+    <text x="56" y="238.3">2,000</text>
+    <text x="56" y="172.6">4,000</text>
+    <text x="56" y="106.9">6,000</text>
+  </g>
+  <text x="24" y="76" font-size="11" fill="#666">MiB/s</text>
+
+  <rect x="110" y="146.2" width="90" height="153.8" fill="#2155A4"/>
+  <rect x="215" y="84.6" width="90" height="215.4" fill="#2E8B57"/>
+  <line x1="110" y1="149.1" x2="200" y2="149.1" stroke="#fff" stroke-width="1.5"/>
+  <line x1="110" y1="143.2" x2="200" y2="143.2" stroke="#fff" stroke-width="1.5"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#111114">
+    <text x="155" y="132">4,682</text>
+    <text x="260" y="76">6,555</text>
+  </g>
+  <text x="260" y="58" font-size="18" font-weight="700" text-anchor="middle" fill="#2E8B57">× 1.40</text>
+  <g font-size="12" text-anchor="middle" fill="#111114">
+    <text x="155" y="320">Original 6.6.8</text>
+    <text x="260" y="320">Final build 7.2.8</text>
+  </g>
+  <text x="207" y="344" font-size="13" font-weight="700" text-anchor="middle" fill="#111114">Write throughput (fio)</text>
+
+  <rect x="400" y="183.8" width="90" height="116.2" fill="#2155A4"/>
+  <rect x="505" y="126.8" width="90" height="173.2" fill="#2E8B57"/>
+  <line x1="400" y1="185.3" x2="490" y2="185.3" stroke="#fff" stroke-width="1.5"/>
+  <line x1="400" y1="182.3" x2="490" y2="182.3" stroke="#fff" stroke-width="1.5"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#111114">
+    <text x="445" y="170">3,536</text>
+    <text x="550" y="118">5,272</text>
+  </g>
+  <text x="550" y="100" font-size="18" font-weight="700" text-anchor="middle" fill="#2E8B57">× 1.49</text>
+  <g font-size="12" text-anchor="middle" fill="#111114">
+    <text x="445" y="320">Original 6.6.8</text>
+    <text x="550" y="320">Final build 7.2.8</text>
+  </g>
+  <text x="497" y="344" font-size="13" font-weight="700" text-anchor="middle" fill="#111114">Throughput incl. the final sync</text>
+
+  <text x="24" y="374" font-size="11" fill="#666">Original: median of 2 runs (white lines mark each run: 4,592 / 4,772 and 3,492 / 3,581). Final build: 1 run. p99 latency 40.5 → 16 µs.</text>
+  <text x="24" y="390" font-size="11" fill="#666">The team's November 29 measurement, not a formal verdict. Raw data: env-guide/perf-1129-final/results.tsv</text>
+</svg>

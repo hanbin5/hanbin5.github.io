@@ -1,17 +1,22 @@
 ---
 /**
- * PostLayout — used by individual posts. Inherits magazine chrome but uses
- * a narrower reading column (prose.css) for the actual body.
+ * PostLayout — an article: header, reading column, contents rail on wide
+ * screens, previous / next links. Shares the site chrome with JournalLayout.
  */
 import BaseHead from "./BaseHead.astro";
 import TopBar from "../components/TopBar.astro";
 import Footer from "../components/Footer.astro";
 import TableOfContents from "../components/TableOfContents.astro";
+import { localePath, ui, type Alternates, type Lang } from "../i18n";
 
 import "../styles/tokens.css";
-import "../styles/newsprint.css";
+import "../styles/base.css";
 import "../styles/prose.css";
 
+export interface PostLink {
+  title: string;
+  href: string;
+}
 export interface Props {
   title: string;
   description?: string;
@@ -19,47 +24,277 @@ export interface Props {
   date?: Date;
   dek?: string;
   readTime?: string;
-  issueLabel?: string;
+  tags?: string[];
+  lang?: Lang;
+  /** Translations of this post that exist, keyed by language. */
+  alternates?: Alternates;
+  newer?: PostLink;
+  older?: PostLink;
 }
-const { title, description, category, date, dek, readTime } = Astro.props;
+const {
+  title,
+  description,
+  category,
+  date,
+  dek,
+  readTime,
+  tags = [],
+  lang = "ko",
+  alternates = {},
+  newer,
+  older,
+} = Astro.props;
 
 const displayDate = date
   ? `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`
   : "";
+const archiveHref = localePath(lang, "/archive/");
+const tagHref = (tag: string) => `${archiveHref}?tag=${encodeURIComponent(tag)}`;
 
 // Strip HTML tags for the document <title> (browser tab / OG), keep them
 // in the visible <h1> so an author's <em>emphasis</em> still italicizes.
 const plainTitle = title.replace(/<[^>]+>/g, "");
 ---
 <!DOCTYPE html>
-<html lang="ko">
+<html lang={lang}>
 <head>
-  <BaseHead title={`${plainTitle} — HANBIN`} description={description ?? dek} />
+  <BaseHead
+    title={`${plainTitle} — Hanbin Oh`}
+    description={description ?? dek}
+    lang={lang}
+    alternates={alternates}
+  />
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-  <TopBar />
+  <a class="skip-link" href="#main">{ui[lang].skipLink}</a>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+  <TopBar lang={lang} alternates={alternates} />
 
-  <main id="main" class="post-main-area">
+  <main id="main" class="post-main">
     <div class="container">
-      <header class="post-header">
-        <div class="meta">
-          {category && <span class="cat">{category}</span>}
-          {displayDate && <span>{displayDate}</span>}
-          {readTime && <span>{readTime}</span>}
-        </div>
-        <h1 set:html={title}></h1>
-        {dek && <p class="dek">{dek}</p>}
-      </header>
+      <div class="post-layout">
+        <header class="post-header">
+          <a class="back" href={archiveHref}>{ui[lang].backToArchive}</a>
+          <p class="meta">
+            {category && <span class="cat">{category}</span>}
+            {displayDate && date && <time datetime={date.toISOString()}>{displayDate}</time>}
+            {readTime && <span>{readTime}</span>}
+          </p>
+          <h1 set:html={title}></h1>
+          {dek && <p class="dek">{dek}</p>}
+          {tags.length > 0 && (
+            <ul class="post-tags">
+              {tags.map((tag) => <li><a href={tagHref(tag)}>{tag}</a></li>)}
+            </ul>
+          )}
+        </header>
 
-      <article class="prose">
-        <slot />
-      </article>
+        <article class="prose">
+          <slot />
+        </article>
+
+        {(newer || older) && (
+          <nav class="post-nav" aria-label={ui[lang].postNavLabel}>
+            {older ? (
+              <a class="older" href={older.href} rel="prev">
+                <span>{ui[lang].olderPost}</span>
+                <strong>{older.title}</strong>
+              </a>
+            ) : <span />}
+            {newer ? (
+              <a class="newer" href={newer.href} rel="next">
+                <span>{ui[lang].newerPost}</span>
+                <strong>{newer.title}</strong>
+              </a>
+            ) : <span />}
+          </nav>
+        )}
+
+        <TableOfContents lang={lang} />
+      </div>
     </div>
-
-    <TableOfContents />
   </main>
 
-  <Footer />
+  <Footer lang={lang} />
+
+  <script>
+    const bar = document.querySelector<HTMLElement>(".read-progress span");
+    const article = document.querySelector<HTMLElement>("article.prose");
+    if (bar && article) {
+      let ticking = false;
+      const update = () => {
+        const top = article.getBoundingClientRect().top + window.scrollY;
+        const progress = (window.scrollY + window.innerHeight * 0.5 - top) / article.offsetHeight;
+        bar.style.transform = `scaleX(${Math.min(Math.max(progress, 0), 1)})`;
+        ticking = false;
+      };
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      update();
+    }
+  </script>
+  <script>
+    // A YouTube link in a post (a.video-facade[data-youtube]) turns into the player when it is
+    // clicked, so nothing is requested from YouTube until the reader asks for the video.
+    document.querySelectorAll<HTMLAnchorElement>("a.video-facade[data-youtube]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1", modestbranding: "1" });
+        const frame = document.createElement("iframe");
+        frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?${params}`;
+        frame.title = link.dataset.title ?? "Video";
+        frame.allow = "autoplay; encrypted-media; picture-in-picture";
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.setAttribute("allowfullscreen", "");
+        const box = document.createElement("div");
+        box.className = "video-facade is-playing";
+        box.append(frame);
+        link.replaceWith(box);
+        frame.focus();
+      });
+    });
+  </script>
 </body>
 </html>
+
+<style>
+  .read-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    height: 3px;
+    pointer-events: none;
+  }
+  .read-progress span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 740px) 220px;
+    column-gap: 64px;
+    justify-content: center;
+  }
+  .post-header,
+  .prose,
+  .post-nav { grid-column: 1; min-width: 0; }
+
+  .post-header { padding: 52px 0 26px; border-bottom: 1px solid var(--line); }
+  .back {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .back:hover { color: var(--accent); }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta .cat {
+    padding: 2px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .post-header h1 {
+    margin-top: 14px;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .dek {
+    margin-top: 16px;
+    max-width: 60ch;
+    font-family: var(--serif);
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+  .post-tags a {
+    display: inline-block;
+    padding: 2px 11px;
+    border-radius: 999px;
+    background: var(--fill);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .post-tags a:hover { background: var(--accent); color: var(--on-accent); }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 8px 0 24px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .post-nav a {
+    display: block;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .post-nav a:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .post-nav .newer { text-align: right; grid-column: 2; }
+  .post-nav .older { grid-column: 1; }
+  .post-nav span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .post-nav strong {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.4;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 1099px) {
+    .post-layout { grid-template-columns: minmax(0, 740px); }
+  }
+  @media (max-width: 560px) {
+    .post-header { padding-top: 32px; }
+    .dek { font-size: 17px; }
+    .post-nav { grid-template-columns: minmax(0, 1fr); }
+    .post-nav .newer,
+    .post-nav .older { grid-column: 1; text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-nav a { transition: none; }
+  }
+</style>

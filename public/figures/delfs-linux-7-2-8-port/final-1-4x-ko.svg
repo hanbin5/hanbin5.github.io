@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="t d" font-family="'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif">
+  <title id="t">DeLFS 128코어 서버 SSD 논문 조건 fio 랜덤 쓰기: 원본 6.6.8 대 팀 최종본</title>
+  <desc id="d">쓰기 처리량은 원본 4,682 MiB/s(2회 중앙값)에서 팀 최종본 6,555 MiB/s(1회)로 1.40배, 마지막 sync까지 끝낸 처리량은 3,536에서 5,272 MiB/s로 1.49배입니다.</desc>
+  <rect width="720" height="400" fill="#fff"/>
+  <text x="24" y="26" font-size="15" font-weight="700" fill="#111114">fio 4 KiB buffered 랜덤 쓰기, 128 jobs × 2,200 MiB (논문 조건)</text>
+  <text x="24" y="46" font-size="12" fill="#666">128코어 서버(EPYC 7713 × 2), Samsung 990 PRO 4 TB, 실행마다 NVMe format → mkfs → mount, CALCLOCK 끔</text>
+
+  <g stroke="#e6e6e6" stroke-width="1">
+    <line x1="64" y1="300" x2="696" y2="300" stroke="#111114"/>
+    <line x1="64" y1="234.3" x2="696" y2="234.3"/>
+    <line x1="64" y1="168.6" x2="696" y2="168.6"/>
+    <line x1="64" y1="102.9" x2="696" y2="102.9"/>
+  </g>
+  <g font-size="11" fill="#666" text-anchor="end">
+    <text x="56" y="304">0</text>
+    <text x="56" y="238.3">2,000</text>
+    <text x="56" y="172.6">4,000</text>
+    <text x="56" y="106.9">6,000</text>
+  </g>
+  <text x="24" y="76" font-size="11" fill="#666">MiB/s</text>
+
+  <rect x="110" y="146.2" width="90" height="153.8" fill="#2155A4"/>
+  <rect x="215" y="84.6" width="90" height="215.4" fill="#2E8B57"/>
+  <line x1="110" y1="149.1" x2="200" y2="149.1" stroke="#fff" stroke-width="1.5"/>
+  <line x1="110" y1="143.2" x2="200" y2="143.2" stroke="#fff" stroke-width="1.5"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#111114">
+    <text x="155" y="132">4,682</text>
+    <text x="260" y="76">6,555</text>
+  </g>
+  <text x="260" y="58" font-size="18" font-weight="700" text-anchor="middle" fill="#2E8B57">× 1.40</text>
+  <g font-size="12" text-anchor="middle" fill="#111114">
+    <text x="155" y="320">원본 6.6.8</text>
+    <text x="260" y="320">팀 최종본 7.2.8</text>
+  </g>
+  <text x="207" y="344" font-size="13" font-weight="700" text-anchor="middle" fill="#111114">쓰기 처리량 (fio)</text>
+
+  <rect x="400" y="183.8" width="90" height="116.2" fill="#2155A4"/>
+  <rect x="505" y="126.8" width="90" height="173.2" fill="#2E8B57"/>
+  <line x1="400" y1="185.3" x2="490" y2="185.3" stroke="#fff" stroke-width="1.5"/>
+  <line x1="400" y1="182.3" x2="490" y2="182.3" stroke="#fff" stroke-width="1.5"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" fill="#111114">
+    <text x="445" y="170">3,536</text>
+    <text x="550" y="118">5,272</text>
+  </g>
+  <text x="550" y="100" font-size="18" font-weight="700" text-anchor="middle" fill="#2E8B57">× 1.49</text>
+  <g font-size="12" text-anchor="middle" fill="#111114">
+    <text x="445" y="320">원본 6.6.8</text>
+    <text x="550" y="320">팀 최종본 7.2.8</text>
+  </g>
+  <text x="497" y="344" font-size="13" font-weight="700" text-anchor="middle" fill="#111114">마지막 sync까지 끝낸 처리량</text>
+
+  <text x="24" y="374" font-size="11" fill="#666">원본은 2회 중앙값(흰 선이 각 회차: 4,592 / 4,772, 3,492 / 3,581), 최종본은 1회. p99 지연은 40.5 → 16 µs.</text>
+  <text x="24" y="390" font-size="11" fill="#666">팀의 11월 29일 측정이며 정식 판정이 아닙니다. 원자료: env-guide/perf-1129-final/results.tsv</text>
+</svg>

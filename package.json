@@ -3,13 +3,14 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "HANBIN — A Journal. Personal magazine-style blog with Obsidian → Astro pipeline.",
+  "description": "Hanbin Oh — research portfolio and notes, with an Obsidian → Astro pipeline.",
   "scripts": {
     "dev": "node scripts/normalize-content.mjs && astro dev",
     "start": "node scripts/normalize-content.mjs && astro dev",
     "prebuild": "node scripts/normalize-content.mjs",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "node scripts/check-site.mjs",
     "astro": "astro",
     "sync": "bash scripts/sync-from-vault.sh && node scripts/normalize-content.mjs",
     "sync:dev": "bash scripts/sync-from-vault.sh && node scripts/normalize-content.mjs && astro dev"
@@ -18,6 +19,7 @@
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
     "astro": "^6.1.9",
+    "github-slugger": "^2.0.0",
     "katex": "^0.16.11",
     "rehype-katex": "^7.0.0",
     "remark-math": "^6.0.0"

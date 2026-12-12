@@ -1,22 +1,8 @@
 ---
 import JournalLayout from "../layouts/JournalLayout.astro";
-import AboutSection from "../components/AboutSection.astro";
-import CalendarEmbed from "../components/CalendarEmbed.astro";
+import HomePage from "../components/HomePage.astro";
+import { ui } from "../i18n";
 ---
-<JournalLayout
-  title="Hanbin Oh"
-  description="A small space for thoughts still being worked out."
->
-  <AboutSection />
-  <section class="home-calendar">
-    <div class="container">
-      <CalendarEmbed />
-    </div>
-  </section>
+<JournalLayout title="Hanbin Oh · 연구와 프로젝트" description={ui.ko.siteDescription} lang="ko">
+  <HomePage lang="ko" />
 </JournalLayout>
-
-<style>
-  .home-calendar {
-    padding: 56px 0 96px;
-  }
-</style>

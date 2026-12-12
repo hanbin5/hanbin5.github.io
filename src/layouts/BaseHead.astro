@@ -12,23 +12,89 @@
  *   - One fewer third-party DNS lookup on first paint.
  */
 import "katex/dist/katex.min.css";
+import {
+  LANGS,
+  LANG_STORAGE_KEY,
+  OG_LOCALE,
+  localePath,
+  ui,
+  type Alternates,
+  type Lang,
+} from "../i18n";
 
 export interface Props {
   title: string;
   description?: string;
   ogImage?: string;
   canonical?: string;
+  /** Language of this page. */
+  lang?: Lang;
+  /** Same page in other languages, keyed by language. Only existing translations. */
+  alternates?: Alternates;
 }
 const {
   title,
-  description = "정리 중인 생각을 위한 작은 공간.",
-  ogImage = "/og-default.svg",
+  lang = "ko",
+  ogImage = "/og/hanbin-oh.png",
   canonical,
+  alternates = {},
 } = Astro.props;
+const description = Astro.props.description ?? ui[lang].siteDescription;
 const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
+
+// hreflang set: every translation that exists, plus the page itself.
+const hreflangs = LANGS.flatMap((l) => {
+  const href = l === lang ? Astro.url.pathname : alternates[l];
+  return href ? [{ lang: l, href: new URL(href, Astro.site).href }] : [];
+});
+const xDefault = hreflangs.find((h) => h.lang === "ko") ?? hreflangs[0];
+const otherLocales = hreflangs.filter((h) => h.lang !== lang);
+
+// Targets the pre-paint script may redirect to (translations only).
+const redirectTargets = Object.fromEntries(
+  LANGS.filter((l) => l !== lang && alternates[l]).map((l) => [l, alternates[l]]),
+);
 ---
 <meta charset="UTF-8" />
+<!--
+  Language selection runs here, before anything is painted.
+    1. a manual KO/EN choice saved in localStorage wins;
+    2. otherwise the first navigator.languages entry that is ko or en decides
+       (Korean if that is ko, English in every other case);
+    3. if that language differs from this page's and a translation of this page
+       exists, replace the location with it. The page stays hidden until the
+       navigation completes, so nothing flashes in the wrong language.
+  Crawlers are left alone and see the page they requested.
+-->
+<script is:inline define:vars={{ pageLang: lang, redirectTargets, storageKey: LANG_STORAGE_KEY }}>
+  (function () {
+    var root = document.documentElement;
+    if (/bot|crawl|spider|slurp|facebookexternalhit/i.test(navigator.userAgent)) return;
+    var pref = null;
+    try { pref = localStorage.getItem(storageKey); } catch (e) {}
+    if (pref !== "ko" && pref !== "en") {
+      var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+      pref = "en";
+      for (var i = 0; i < prefs.length; i++) {
+        var code = String(prefs[i] || "").toLowerCase().split("-")[0];
+        if (code === "ko" || code === "en") { pref = code; break; }
+      }
+    }
+    var target = pref !== pageLang && redirectTargets[pref];
+    if (!target) return;
+    root.style.visibility = "hidden";
+    window.addEventListener("pageshow", function (e) { if (e.persisted) root.style.visibility = ""; });
+    setTimeout(function () { root.style.visibility = ""; }, 4000);
+    location.replace(target + location.search + location.hash);
+  })();
+</script>
+<script is:inline>
+  // Smooth in-page scrolling starts after load (see base.css), so a #fragment link lands instantly.
+  addEventListener("load", function () {
+    requestAnimationFrame(function () { document.documentElement.classList.add("smooth-anchors"); });
+  });
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#2155A4" />
@@ -36,6 +102,8 @@ const ogImageURL = new URL(ogImage, Astro.site);
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalURL} />
+{hreflangs.map((h) => <link rel="alternate" hreflang={h.lang} href={h.href} />)}
+{xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}
 
 <!-- Favicon (SVG only — modern browsers handle it; older clients fall
      back to the default GitHub Pages favicon, which is fine here). -->
@@ -43,26 +111,31 @@ const ogImageURL = new URL(ogImage, Astro.site);
 
 <!-- OpenGraph -->
 <meta property="og:type" content="website" />
+<meta property="og:site_name" content="Hanbin Oh" />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={ogImageURL} />
-<meta property="og:locale" content="ko_KR" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Hanbin Oh — world models and physical AI" />
+<meta property="og:locale" content={OG_LOCALE[lang]} />
+{otherLocales.map((h) => <meta property="og:locale:alternate" content={OG_LOCALE[h.lang]} />)}
 
-<!-- Twitter — summary_large_image needs a real image attached, which we
-     always supply via og-default.svg unless the page overrides. -->
+<!-- Twitter — summary_large_image with the same raster card. -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImageURL} />
 
 <!-- RSS discovery -->
-<link rel="alternate" type="application/rss+xml" title="HANBIN" href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title="Hanbin Oh" href={localePath(lang, "/rss.xml")} />
 
-<!-- Fonts (Google CDN; self-host is a future decision) -->
+<!-- Fonts: only the two serif families are loaded (Google CDN); the sans and mono
+     stacks are the visitor's system fonts, so no more third-party requests than that. -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
   rel="stylesheet"
-  href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Nanum+Myeongjo:wght@400;700;800&display=swap"
+  href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Nanum+Myeongjo:wght@400;700&display=swap"
 />

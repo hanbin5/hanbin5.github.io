@@ -1,0 +1,11 @@
+---
+/** The home page body, shared by / (Korean) and /en/. */
+import AboutSection from "./AboutSection.astro";
+import type { Lang } from "../i18n";
+
+export interface Props {
+  lang?: Lang;
+}
+const { lang = "ko" } = Astro.props;
+---
+<AboutSection lang={lang} />

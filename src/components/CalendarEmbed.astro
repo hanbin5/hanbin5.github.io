@@ -43,15 +43,17 @@ const embedSrc = `https://calendar.google.com/calendar/embed?${params.toString()
     height="700"
     frameborder="0"
     scrolling="no"
+    loading="lazy"
     title="Hanbin's Calendar"
   ></iframe>
 </div>
 
 <style>
   .calendar-embed {
-    border: 1px solid var(--line-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
     overflow: hidden;
-    background: var(--paper);
+    background: #fff;
   }
   .calendar-embed iframe {
     display: block;

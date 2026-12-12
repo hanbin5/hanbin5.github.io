@@ -1,0 +1,42 @@
+---
+import { render } from "astro:content";
+import PostLayout from "../../../layouts/PostLayout.astro";
+import { getPostsWrittenIn, getPublishedPosts, postAlternates, postNeighbors, postSlug } from "../../../lib/posts";
+
+/**
+ * English post route: /en/posts/<slug>/. Translations are authored in
+ * content/repo-only/en/<slug>.md and have the content id `en/<slug>`;
+ * the Korean original (if any) lives at /posts/<slug>/.
+ */
+export async function getStaticPaths() {
+  const posts = await getPostsWrittenIn("en");
+  const korean = await getPostsWrittenIn("ko");
+  const listed = await getPublishedPosts("en");
+  return posts.map((post) => ({
+    params: { slug: postSlug(post) },
+    props: {
+      post,
+      alternates: postAlternates(post, [...posts, ...korean]),
+      ...postNeighbors(post, listed),
+    },
+  }));
+}
+
+const { post, alternates, newer, older } = Astro.props;
+const { Content } = await render(post);
+---
+<PostLayout
+  title={post.data.title}
+  description={post.data.dek}
+  category={post.data.category}
+  date={post.data.date}
+  dek={post.data.dek}
+  readTime={post.data.readtime}
+  tags={post.data.tags}
+  lang="en"
+  alternates={alternates}
+  newer={newer}
+  older={older}
+>
+  <Content />
+</PostLayout>

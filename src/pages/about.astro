@@ -1,10 +1,8 @@
 ---
 import JournalLayout from "../layouts/JournalLayout.astro";
 import AboutSection from "../components/AboutSection.astro";
+import { ui } from "../i18n";
 ---
-<JournalLayout
-  title="About — HANBIN"
-  description="Hanbin Oh · About"
->
-  <AboutSection />
+<JournalLayout title="About — Hanbin Oh" description={ui.ko.siteDescription} lang="ko">
+  <AboutSection lang="ko" />
 </JournalLayout>
