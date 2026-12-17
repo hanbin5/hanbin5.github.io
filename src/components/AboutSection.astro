@@ -4,7 +4,7 @@
  * All copy lives in src/i18n/about.ts; this file only lays it out.
  *
  * Order: short intro, Publications, Research, Projects, Education,
- * Coursework, Skills, Contact. Research / project / publication entries show
+ * Skills, Contact. Research / project / publication entries show
  * their real media as a thumbnail and open key facts on hover or focus (open by
  * default on touch devices); the summary and the links never depend on hover.
  */
@@ -43,7 +43,6 @@ const railItems = [
   { id: "research", label: t.headings.research },
   { id: "projects", label: t.headings.projects },
   { id: "education", label: t.headings.education },
-  { id: "coursework", label: t.headings.coursework },
   { id: "skills", label: t.headings.skills },
   { id: "contact", label: t.contact.heading },
 ];
@@ -228,19 +227,6 @@ const showcaseTiles = showcase
               {entry.meta && <p class="row-meta">{entry.meta}</p>}
               <div>
                 <h3>{entry.title}</h3>
-              </div>
-            </article>
-          ))}
-        </section>
-
-        <section class="block" id="coursework">
-          <h2><span class="idx">{indexOf("coursework")}</span>{t.headings.coursework}</h2>
-          {t.coursework.map((entry) => (
-            <article class="row">
-              {entry.meta && <p class="row-meta">{entry.meta}</p>}
-              <div>
-                <h3>{entry.title}</h3>
-                {entry.summary && <p>{entry.summary}</p>}
               </div>
             </article>
           ))}
@@ -638,7 +624,7 @@ const showcaseTiles = showcase
   .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
 
-  /* ---------- education / coursework ---------- */
+  /* ---------- education ---------- */
   .row {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);

@@ -76,7 +76,6 @@ export interface AboutContent {
     research: string;
     projects: string;
     education: string;
-    coursework: string;
     skills: string;
   };
   readMore: string;
@@ -99,7 +98,6 @@ export interface AboutContent {
   research: Entry[];
   projects: Entry[];
   education: Entry[];
-  coursework: Entry[];
   skills: Skill[];
   /** Closing block with the ways to reach me. A leading "/" in `href` is localized. */
   contact: { heading: string; lead: string; items: { label: string; value: string; href: string }[] };
@@ -152,7 +150,6 @@ const ko: AboutContent = {
     research: "Research experience",
     projects: "Projects",
     education: "Education",
-    coursework: "Self-directed coursework",
     skills: "Skills",
   },
   readMore: "자세히 보기 →",
@@ -367,15 +364,6 @@ const ko: AboutContent = {
       meta: "학사과정 3학년 재학",
     },
   ],
-  coursework: [
-    {
-      title: "Stanford CS231A: Computer Vision — From 3D Reconstruction to Recognition",
-      meta: "공개 강의 · 스터디 그룹 수강",
-      summary:
-        "카메라 모델과 캘리브레이션, 에피폴라 기하, 스테레오 및 다중 시점 3D 복원(SfM), 3차원 " +
-        "point cloud 표현과 정합, 3D 인식까지 강의·과제 기반으로 학습했습니다.",
-    },
-  ],
   skills: [
     {
       name: "컴퓨터 비전 · 3D 복원",
@@ -434,7 +422,6 @@ const en: AboutContent = {
     research: "Research experience",
     projects: "Projects",
     education: "Education",
-    coursework: "Self-directed coursework",
     skills: "Skills",
   },
   readMore: "Read more →",
@@ -656,16 +643,6 @@ const en: AboutContent = {
     {
       title: "School of Computer Science and Engineering, Chung-Ang University",
       meta: "Undergraduate program, 3rd year (enrolled)",
-    },
-  ],
-  coursework: [
-    {
-      title: "Stanford CS231A: Computer Vision — From 3D Reconstruction to Recognition",
-      meta: "Open course · taken with a study group",
-      summary:
-        "Through lectures and assignments I studied camera models and calibration, epipolar " +
-        "geometry, stereo and multi-view 3D reconstruction (SfM), 3D point-cloud representation and " +
-        "registration, and 3D recognition.",
     },
   ],
   skills: [
