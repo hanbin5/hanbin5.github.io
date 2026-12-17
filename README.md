@@ -61,7 +61,7 @@ text comes from `src/i18n/about.ts`. Top to bottom:
    highlighted author, "Preprint 2026" badge, TL;DR, teaser figure, links).
 3. **Research experience**, then **Projects**: one media-led row per entry.
    Projects are ordered most recent first.
-4. **Education**, **Self-directed coursework**, **Skills**.
+4. **Education**, **Skills**.
 5. **Contact**: a closing panel with the ways to reach me; the full calendar
    stays on `/calendar/`.
 
