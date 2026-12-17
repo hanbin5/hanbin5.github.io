@@ -251,16 +251,16 @@ const ko: AboutContent = {
     {
       slug: "iot-smartphone-floor-tracking",
       title: "IoT — 스마트폰 센서 기반 활동·층 인식",
-      meta: "2026.11 – 현재",
+      meta: "2026.11 – 2026.12",
       summary:
-        "스마트폰 센서(가속도·자이로·자기장·기압)만으로 걷기·계단·엘리베이터와 현재 층을 추적하는 " +
-        "2인 팀 과제입니다. 저는 iPhone 수집 앱과 웹 센서 서버를 만들고, 기압 때문에 늦던 엘리베이터 " +
-        "판단을 출발·정지 때의 수직 가속도 모양을 보는 검출기로 앞당겼습니다. 같은 녹화에서 출발을 " +
-        "알아채는 시간의 중앙값은 2.9초에서 1.8초, 도착은 3.5초에서 0.4초가 됐습니다.",
+        "스마트폰 센서(가속도·자이로·자기장·기압)만으로 걷기·계단·엘리베이터·정지와 현재 층을 추적하는 " +
+        "2인 팀 과제입니다. 저는 iPhone 수집 앱과 웹 센서 서버를 만들고, 기본 SVM 인식기에 수직 가속도로 " +
+        "엘리베이터 출발을 찾는 검출기, 앞주머니 폰의 허벅지 각도, 잘못 본 계단을 1초 안에 취소하는 " +
+        "칼만 필터를 더했습니다. 앞주머니 녹화 5개에서 정확도는 81.40%에서 92.29%가 됐습니다.",
       details: [
         "iPhone 센서 수집 앱과 웹 센서 서버를 만들었고, 앱은 서버 없이도 녹화합니다(local-first).",
-        "엘리베이터 검출기: 출발하면 수직 가속도가 한쪽으로 2.4–3.5초 이어지는 모양을 CUSUM(누적합)으로 찾습니다. 출발 2.9 → 1.8초(20회), 도착 3.5 → 0.4초(18회, 중앙값).",
-        "한계: 기준값을 정한 같은 녹화로 쟀고 정답 시각도 같은 가속도계로 정했습니다. 엘리베이터가 나오는 라벨 녹화는 3개(5회)뿐이라 정확도 87.6 → 88.4%는 일반화할 수 없습니다.",
+        "알아채는 시간(중앙값): 엘리베이터 2.18 → 1.06초, 걷기 4.15 → 0.89초, 계단 오르기 2.64 → 1.07초.",
+        "한계: 세 보완의 기준값을 같은 녹화를 보며 정했고, 한 사람·iPhone 한 대·27.3분(엘리베이터 이동 3번)뿐이며 층 정확도는 재지 못했습니다.",
       ],
       media: {
         kind: "images",
@@ -272,7 +272,7 @@ const ko: AboutContent = {
             height: 592,
           },
         ],
-        caption: "녹화 62개에서 찾은 엘리베이터 이동의 수직 가속도를 출발(20번)·도착(19번) 순간에 맞춰 겹친 그림입니다. 굵은 선은 중앙값입니다.",
+        caption: "녹화 69개에서 찾은 엘리베이터 이동의 수직 가속도를 출발(28번)·도착(27번) 순간에 맞춰 겹친 그림입니다. 굵은 선은 중앙값입니다.",
       },
     },
     {
@@ -536,18 +536,18 @@ const en: AboutContent = {
     {
       slug: "iot-smartphone-floor-tracking",
       title: "IoT: activity and floor recognition from smartphone sensors",
-      meta: "2026.11 – present",
+      meta: "2026.11 – 2026.12",
       summary:
-        "A two-person team project on tracking walking, stairs, elevator rides and the current floor " +
-        "using only smartphone sensors (accelerometer, gyroscope, magnetometer, barometer). I built " +
-        "the iPhone collection app and the web sensor server, and sped up the elevator decision, which " +
-        "the barometer made late, with a detector that watches the shape of the vertical acceleration " +
-        "at departure and stop. On the same recordings the median time to notice a departure went " +
-        "from 2.9 s to 1.8 s and an arrival from 3.5 s to 0.4 s.",
+        "A two-person team project on tracking walking, stairs, elevator rides, standing still and the " +
+        "current floor using only smartphone sensors (accelerometer, gyroscope, magnetometer, barometer). " +
+        "I built the iPhone collection app and the web sensor server, and added to a baseline SVM " +
+        "recognizer a vertical-acceleration elevator-departure detector, the thigh angle of a front-pocket " +
+        "phone, and a Kalman filter that withdraws false stairs within a second. On five front-pocket " +
+        "recordings accuracy went from 81.40% to 92.29%.",
       details: [
         "I built the iPhone sensor collection app and the web sensor server; the app records even without a server (local-first).",
-        "Elevator detector: it finds, with a CUSUM (cumulative sum), the shape where vertical acceleration stays on one side for 2.4–3.5 s after departure. Departure 2.9 → 1.8 s (20 rides), arrival 3.5 → 0.4 s (18 rides), medians.",
-        "Limits: measured on the same recordings used to set the thresholds, with ground-truth times taken from the same accelerometer. Only 3 labelled recordings (5 rides) contain elevators, so the accuracy change 87.6 → 88.4% does not generalize.",
+        "Median time to notice: elevator 2.18 → 1.06 s, walking 4.15 → 0.89 s, climbing stairs 2.64 → 1.07 s.",
+        "Limits: the three additions' thresholds were set while looking at the same recordings; only one person, one iPhone and 27.3 min (3 elevator rides); floor accuracy was not measured.",
       ],
       media: {
         kind: "images",
@@ -560,7 +560,7 @@ const en: AboutContent = {
           },
         ],
         caption:
-          "Vertical acceleration of the elevator rides found in 62 recordings, aligned to departure (20 rides) and arrival (19 rides). The thick line is the median.",
+          "Vertical acceleration of the elevator rides found in 69 recordings, aligned to departure (28 rides) and arrival (27 rides). The thick line is the median.",
       },
     },
     {
