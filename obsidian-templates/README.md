@@ -66,6 +66,7 @@ issue: 4                       # 선택, Vol.II No.XX 표기
 number: "No. 012"              # 선택, 비우면 자동 넘버링
 publish: true                  # sync용 — 이 한 줄이 공개 결정
 # draft: true                  # 선택 — true일 때만 발행을 막음
+# unlisted: true               # 선택 — 링크로만 공유 (목록·RSS·sitemap 제외, noindex)
 ---
 ```
 

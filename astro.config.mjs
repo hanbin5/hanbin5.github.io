@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import remarkMath from "remark-math";
@@ -6,6 +7,13 @@ import rehypeKatex from "rehype-katex";
 import remarkObsidianCallouts from "./src/plugins/remark-obsidian-callouts.mjs";
 import remarkObsidianBreaks from "./src/plugins/remark-obsidian-breaks.mjs";
 import rehypeShiftHeadings from "./src/plugins/rehype-shift-headings.mjs";
+
+// The sitemap is written after the pages, so a page's own robots tag decides
+// (posts with `unlisted: true` carry noindex, see src/layouts/BaseHead.astro).
+const isNoindex = (page) => {
+  const file = new URL(`./dist${new URL(page).pathname}index.html`, import.meta.url);
+  return readFileSync(file, "utf8").includes('<meta name="robots" content="noindex"');
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -20,8 +28,8 @@ export default defineConfig({
       // Adds <xhtml:link rel="alternate" hreflang> pairs for pages that exist
       // in both languages (/ ↔ /en/, /posts/x/ ↔ /en/posts/x/).
       i18n: { defaultLocale: "ko", locales: { ko: "ko-KR", en: "en-US" } },
-      // Redirect stubs are not pages worth indexing.
-      filter: (page) => !page.includes("/posts/index"),
+      // Redirect stubs and noindex pages are not worth listing.
+      filter: (page) => !page.includes("/posts/index") && !isNoindex(page),
     }),
   ],
   markdown: {

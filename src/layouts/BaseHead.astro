@@ -31,6 +31,8 @@ export interface Props {
   lang?: Lang;
   /** Same page in other languages, keyed by language. Only existing translations. */
   alternates?: Alternates;
+  /** Ask search engines not to index the page; astro.config.mjs also drops it from the sitemap. */
+  noindex?: boolean;
 }
 const {
   title,
@@ -38,6 +40,7 @@ const {
   ogImage = "/og/hanbin-oh.png",
   canonical,
   alternates = {},
+  noindex = false,
 } = Astro.props;
 const description = Astro.props.description ?? ui[lang].siteDescription;
 const canonicalURL = canonical ?? new URL(Astro.url.pathname, Astro.site);
@@ -101,6 +104,7 @@ const redirectTargets = Object.fromEntries(
 
 <title>{title}</title>
 <meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonicalURL} />
 {hreflangs.map((h) => <link rel="alternate" hreflang={h.lang} href={h.href} />)}
 {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault.href} />}

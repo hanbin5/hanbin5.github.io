@@ -61,6 +61,8 @@ const idFromPath = ({ entry, data }: { entry: string; data: Record<string, unkno
  *   - `draft: true` skips a note (sync-time and build-time both honor
  *     it — see lib/posts.ts::getPublishedPosts). Missing/empty draft is
  *     treated as not-draft.
+ *   - `unlisted: true` builds the page but keeps it reachable by link only:
+ *     no archive, RSS, sitemap or previous / next entry, and a noindex tag.
  *
  * Frontmatter alias — `type` ≡ `category`:
  *   Older notes (and notes authored from other Obsidian templates) use
@@ -102,6 +104,7 @@ const post = defineCollection({
       cover:    z.string().optional(),
       draft:    z.boolean().default(false),
       publish:  z.boolean().optional(),           // sync gate only; ignored at build
+      unlisted: z.boolean().default(false),       // link-only page, see above
       // Tags double as DOM data attributes for the archive's client-side
       // filter. We forbid commas in tag strings so join/split round trips
       // stay safe. (We also serialize as JSON in the markup, but
