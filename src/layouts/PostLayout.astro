@@ -30,6 +30,8 @@ export interface Props {
   alternates?: Alternates;
   newer?: PostLink;
   older?: PostLink;
+  /** Keep the page out of search engines (unlisted posts). */
+  noindex?: boolean;
 }
 const {
   title,
@@ -43,6 +45,7 @@ const {
   alternates = {},
   newer,
   older,
+  noindex = false,
 } = Astro.props;
 
 const displayDate = date
@@ -63,6 +66,7 @@ const plainTitle = title.replace(/<[^>]+>/g, "");
     description={description ?? dek}
     lang={lang}
     alternates={alternates}
+    noindex={noindex}
   />
 </head>
 <body>

@@ -47,6 +47,7 @@ const { Content } = await render(post);
   alternates={alternates}
   newer={newer}
   older={older}
+  noindex={post.data.unlisted}
 >
   <Content />
 </PostLayout>

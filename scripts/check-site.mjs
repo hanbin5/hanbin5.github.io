@@ -16,6 +16,8 @@
  *   - the home and About pages link every entry and thumbnail to a built
  *     post in the same language
  *   - the archive and the RSS feeds list exactly the posts that were built
+ *   - an unlisted (noindex) post is in no archive, feed, sitemap or
+ *     previous / next link
  *   - the retired placeholder essay is only a redirect and is in no list
  *   - nothing loads from a third party, and no video autoplays or preloads
  *   - the public copy holds no local paths or leftover notes (FORBIDDEN
@@ -40,6 +42,8 @@ const FORBIDDEN = [
   [/\bTODO\b|\bFIXME\b|○○○/, "placeholder"],
   [/정리 중인 생각|small space for thoughts/i, "old site description"],
 ];
+// Posts whose subject is an AI tool, so naming it is not leftover boilerplate.
+const ASSISTANT_TOPIC = new Set(["/posts/ai-agent-team/"]);
 // Private names are kept out of this public repo, so they are passed at run
 // time instead: CHECK_PRIVATE_TERMS="name-one|name-two" npm run check
 if (process.env.CHECK_PRIVATE_TERMS) {
@@ -218,6 +222,7 @@ for (const [page, html] of pages) {
   checkFigures(page, html);
   const copy = stripCode(html);
   for (const [pattern, what] of FORBIDDEN) {
+    if (what === "assistant or co-author mention" && ASSISTANT_TOPIC.has(page)) continue;
     const hit = copy.match(pattern);
     if (hit) note(page, `${what}: "${hit[0]}"`);
   }
@@ -262,10 +267,26 @@ for (const [page, lang] of [["/", "ko"], ["/about/", "ko"], ["/en/", "en"], ["/e
   }
 }
 
-// Archive and RSS list what was built (English also lists Korean-only posts).
+// Unlisted posts are built with a noindex tag and appear in no list.
+const isNoindex = (html) =>
+  tagsOf(html, "meta").some((t) => attr(t, "name") === "robots" && /noindex/.test(attr(t, "content") ?? ""));
+const unlisted = new Set([...postUrls.ko, ...postUrls.en].filter((u) => isNoindex(pages.get(u))));
+for (const [page, html] of pages) {
+  const nav = html.match(/<nav class="post-nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  for (const tag of tagsOf(nav, "a")) {
+    if (unlisted.has(attr(tag, "href"))) note(page, `previous / next link to unlisted ${attr(tag, "href")}`);
+  }
+}
+
+// Archive and RSS list what was built, minus unlisted posts (English also lists Korean-only posts).
+const listed = {
+  ko: postUrls.ko.filter((u) => !unlisted.has(u)),
+  en: postUrls.en.filter((u) => !unlisted.has(u)),
+};
+const listedEnSlugs = new Set(listed.en.map(slugOf));
 const expectedPosts = {
-  ko: postUrls.ko,
-  en: [...postUrls.en, ...postUrls.ko.filter((u) => !enSlugs.has(slugOf(u)))],
+  ko: listed.ko,
+  en: [...listed.en, ...listed.ko.filter((u) => !listedEnSlugs.has(slugOf(u)))],
 };
 for (const [lang, archive, feed] of [["ko", "/archive/", "/rss.xml"], ["en", "/en/archive/", "/en/rss.xml"]]) {
   const rows = tagsOf(pages.get(archive) ?? "", "a")
@@ -289,6 +310,7 @@ if (redirects.get(RETIRED) !== "/about/") note(RETIRED, `should redirect to /abo
 for (const f of files.filter((f) => /sitemap.*\.xml$/.test(f))) {
   const xml = readFileSync(f, "utf8");
   if (xml.includes(RETIRED) || xml.includes("/posts/index")) note(toUrl(f), "lists the retired essay");
+  for (const u of unlisted) if (xml.includes(SITE + u)) note(toUrl(f), `lists unlisted ${u}`);
   for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const path = internal(m[1]);
     if (path && !resolve(path)) note(toUrl(f), `lists ${m[1]}, which was not built`);

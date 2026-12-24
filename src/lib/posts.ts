@@ -43,7 +43,7 @@ async function getAllPublished(): Promise<Post[]> {
     );
 }
 
-/** Posts that have a page of their own in `lang` (one route per post). */
+/** Posts that have a page of their own in `lang` (one route per post), unlisted ones included. */
 export async function getPostsWrittenIn(lang: Lang): Promise<Post[]> {
   return (await getAllPublished()).filter((p) => postLang(p) === lang);
 }
@@ -53,9 +53,10 @@ export async function getPostsWrittenIn(lang: Lang): Promise<Post[]> {
  * Korean readers see every Korean post. English readers see the English
  * translations plus any post that has no English version yet (they link
  * to the original page), so nothing disappears from the English archive.
+ * Posts with `unlisted: true` have a page but are never part of a listing.
  */
 export async function getPublishedPosts(lang: Lang = "ko"): Promise<Post[]> {
-  const all = await getAllPublished();
+  const all = (await getAllPublished()).filter((p) => !p.data.unlisted);
   if (lang === "ko") return all.filter((p) => postLang(p) === "ko");
   const translated = new Set(all.filter((p) => postLang(p) === "en").map(postSlug));
   return all.filter((p) => postLang(p) === "en" || !translated.has(postSlug(p)));

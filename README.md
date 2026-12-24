@@ -225,6 +225,16 @@ To add an English version, create `content/repo-only/en/<slug>.md` with the
 same frontmatter (translated `title`/`dek`, `readtime: "6 min read"`); see
 [Languages](#languages-ko--en).
 
+### Unlisted posts (link only)
+
+Add `unlisted: true` to the frontmatter to share a post by link only. The page
+is built at its normal URL with `<meta name="robots" content="noindex">`, but
+it is left out of the archive, both RSS feeds, the sitemap and the previous /
+next links of other posts. A translation under `en/` needs its own
+`unlisted: true`. This is not access control: anyone with the link can read the
+page, and its source is visible in this public repository. Remove the line to
+list the post normally.
+
 ### Figures and captions
 
 Write a caption as an italic line right under the image; a blank line between
